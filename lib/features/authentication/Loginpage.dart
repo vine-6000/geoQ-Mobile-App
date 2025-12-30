@@ -1,0 +1,262 @@
+import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
+import 'package:mobile_geofencing_app/core/Decoration/Colors.dart';
+import 'package:mobile_geofencing_app/core/Decoration/Textstyles.dart';
+import 'package:mobile_geofencing_app/core/routes/app_routes.dart';
+import 'package:mobile_geofencing_app/core/widgets/backbutton.dart';
+
+class Loginpage extends StatefulWidget {
+  const Loginpage({super.key});
+
+  @override
+  State<Loginpage> createState() => _LoginpageState();
+}
+
+class _LoginpageState extends State<Loginpage> {
+  bool isSeen = true;
+
+  @override
+  Widget build(BuildContext context) {
+    int phonewidth = MediaQuery.of(context).size.width.toInt();
+    int phoneheight = MediaQuery.of(context).size.height.toInt();
+    return Scaffold(
+      backgroundColor: Appcolors.defBGcolor,
+
+      body: Stack(
+        children: [
+          LoginPanel(context, setState, isSeen),
+          backbutton(context, phoneheight),
+          geoQ(),
+        ],
+      ),
+    );
+  }
+}
+
+Widget LoginPanel(
+  BuildContext context,
+  void Function(VoidCallback fn)? setState,
+  bool isSeen,
+) {
+  int phonewidth = MediaQuery.of(context).size.width.toInt();
+  int phoneheight = MediaQuery.of(context).size.height.toInt();
+  return SizedBox.expand(
+    child: Column(
+      mainAxisAlignment: MainAxisAlignment.end,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Padding(
+          padding: EdgeInsets.only(
+            bottom: phoneheight < 800 ? phoneheight * 0.15 : phoneheight * 0.15,
+          ),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: 400, maxHeight: 520),
+            child: Container(
+              width: phonewidth * 0.85,
+              height: phoneheight < 850
+                  ? phoneheight * 0.80
+                  : phoneheight * 0.60,
+              decoration: BoxDecoration(
+                color: Appcolors.defButtonColor,
+                borderRadius: BorderRadius.all(Radius.circular(50)),
+                border: Border.all(
+                  color: Appcolors.black, // pick your color
+                  width: 1, // pick your thickness
+                ),
+              ),
+              child: LoginpanelWidgets(),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+class LoginpanelWidgets extends StatefulWidget {
+  LoginpanelWidgets({super.key});
+
+  @override
+  State<LoginpanelWidgets> createState() => _LoginpanelWidgetsState();
+}
+
+class _LoginpanelWidgetsState extends State<LoginpanelWidgets> {
+  bool cnabeseen = true;
+
+  TextEditingController emailcontroller = TextEditingController();
+  TextEditingController passwordcontroller = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    int phonewidth = MediaQuery.of(context).size.width.toInt();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(30.0, 15.0, 30.0, 10.0),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          // boldlato("Welcome Back!", Appcolors.white, 24, 0.1)
+          Text(
+            "Welcome back!",
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 34,
+              color: Appcolors.white,
+            ),
+          ),
+          SizedBox(height: phonewidth * 0.0001),
+          Text(
+            "Log into your account",
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 16,
+              color: Appcolors.white,
+            ),
+          ),
+          SizedBox(height: phonewidth * 0.05),
+          CircleAvatar(
+            radius: 50,
+            backgroundColor: Appcolors.white,
+            child: Icon(
+              Icons.person_outline,
+              size: phonewidth * 0.175,
+              color: Appcolors.defButtonColor,
+            ),
+          ),
+          SizedBox(height: phonewidth * 0.02),
+
+          Align(
+            alignment: Alignment.centerLeft,
+
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Poppinstyle("Email:", Appcolors.white, 14, 0),
+                SizedBox(height: phonewidth * 0.01),
+
+                TextField(
+                  controller: emailcontroller,
+                  textAlignVertical: TextAlignVertical.center,
+                  cursorColor: Appcolors.white,
+
+                  decoration: InputDecoration(
+                    filled: true,
+                    fillColor: Appcolors.defTextfieldBGcolor,
+                    isDense: true,
+
+                    contentPadding: EdgeInsets.symmetric(
+                      vertical: 11,
+                      horizontal: 5,
+                    ),
+                    border: OutlineInputBorder(
+                      borderSide: BorderSide(
+                        color: Appcolors.defTextfieldBGcolor,
+                      ),
+                      borderRadius: BorderRadius.all(Radius.circular(4.0)),
+                    ),
+                  ),
+                ),
+
+                SizedBox(height: phonewidth * 0.03),
+
+                Poppinstyle("Password:", Appcolors.white, 14, 0),
+                SizedBox(height: phonewidth * 0.01),
+                TextField(
+                  controller: passwordcontroller,
+                  obscureText: cnabeseen,
+                  textAlignVertical: TextAlignVertical.center,
+                  cursorColor: Appcolors.white,
+
+                  decoration: InputDecoration(
+                    filled: true,
+                    fillColor: Appcolors.defTextfieldBGcolor,
+                    isDense: true,
+
+                    contentPadding: EdgeInsets.symmetric(
+                      vertical: 11,
+                      horizontal: 5,
+                    ),
+                    border: OutlineInputBorder(
+                      borderSide: BorderSide(
+                        color: Appcolors.defTextfieldBGcolor,
+                      ),
+                      borderRadius: BorderRadius.all(Radius.circular(4.0)),
+                    ),
+                    suffixIcon: IconButton(
+                      onPressed: () {
+                        setState(() {
+                          cnabeseen = !cnabeseen;
+                        });
+                      },
+                      icon: Icon(
+                        cnabeseen ? Icons.visibility : Icons.visibility_off,
+                        color: Appcolors.defButtonColor,
+                        size: phonewidth * 0.06,
+                      ),
+                    ),
+                  ),
+                ),
+                SizedBox(height: phonewidth * 0.05),
+                Center(
+                  child: ElevatedButton(
+                    onPressed: () {
+                      //! will do something
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Appcolors.defTextfieldBGcolor,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(
+                          30,
+                        ), // bigger = more rounded
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 50,
+                        vertical: 4.5,
+                      ),
+                    ),
+                    child: boldlato(
+                      'L O G I N',
+                      Appcolors.defButtonColor,
+                      16,
+                      1.5,
+                    ),
+                  ),
+                ),
+                SizedBox(height: phonewidth * 0.03),
+                Center(
+                  child: SelectableText.rich(
+                    TextSpan(
+                      text: 'Dont have an account? ',
+                      style: TextStyle(
+                        color: Appcolors.defTextfieldBGcolor,
+                        fontSize: 13,
+                      ),
+                      children: [
+                        TextSpan(
+                          text: 'Create account!',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            decoration: TextDecoration.underline,
+                          ),
+                          recognizer: TapGestureRecognizer()
+                            ..onTap = () {
+                              Navigator.pushNamed(context, AppRoutes.signup);
+                            },
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

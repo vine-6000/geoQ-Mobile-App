@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "621000620464",
+    "project_id": "capstoneproject-c8338",
+    "storage_bucket": "capstoneproject-c8338.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:621000620464:android:210ebbfaad2d29aad8fe75",
+        "android_client_info": {
+          "package_name": "com.example.mobile_geofencing_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA5lVDj4K2Ek3V_RL4OzjHdQ-VbIorTJVo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
