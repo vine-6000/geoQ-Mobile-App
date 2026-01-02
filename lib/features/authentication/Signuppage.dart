@@ -1,10 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:mobile_geofencing_app/core/Decoration/Colors.dart';
 import 'package:mobile_geofencing_app/core/Decoration/Textstyles.dart';
+import 'package:mobile_geofencing_app/core/routes/app_routes.dart';
+import 'package:mobile_geofencing_app/core/widgets/Snakcbar.dart';
 import 'package:mobile_geofencing_app/core/widgets/backbutton.dart';
+import 'package:mobile_geofencing_app/core/widgets/Loadingwidget.dart';
 
-class Signuppage extends StatelessWidget {
+import 'UserAuthBackEnd.dart';
+
+class Signuppage extends StatefulWidget {
   const Signuppage({super.key});
+
+  @override
+  State<Signuppage> createState() => _SignuppageState();
+}
+
+class _SignuppageState extends State<Signuppage> {
+  bool isloading = false;
 
   @override
   Widget build(BuildContext context) {
@@ -16,12 +28,19 @@ class Signuppage extends StatelessWidget {
       body: Stack(
         children: [
           topleftbox(phonewidth, phoneheight),
-          signuppanelWidgets(phonewidth, phoneheight),
+          signuppanelWidgets(phonewidth, phoneheight, toggleLoading),
           backbutton(context, phoneheight),
           geoQ(),
+          isloading ? Loadingwidget() : SizedBox.shrink(),
         ],
       ),
     );
+  }
+
+  void toggleLoading(bool value) {
+    setState(() {
+      isloading = value;
+    });
   }
 }
 
@@ -53,16 +72,18 @@ Widget topleftbox(int phonewidth, int phoneheight) {
   );
 }
 
-Widget signuppanelWidgets(int phonewidth, int phoneheight) {
+Widget signuppanelWidgets(
+  int phonewidth,
+  int phoneheight,
+  void Function(bool value) toggleLoading,
+) {
   return SizedBox.expand(
     child: Column(
       mainAxisAlignment: MainAxisAlignment.end,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-     
-
         Padding(
-          padding:  EdgeInsets.only(bottom: phoneheight * 0.15),
+          padding: EdgeInsets.only(bottom: phoneheight * 0.15),
           child: SizedBox(
             width: phonewidth * 0.85,
             child: Column(
@@ -93,12 +114,14 @@ Widget signuppanelWidgets(int phonewidth, int phoneheight) {
                 Container(
                   //! The signup panel WIDTH AND HEIGHT
                   width: phonewidth * 0.85,
-                  height: phoneheight < 850 ? phoneheight * 0.60 : phoneheight * 0.50,
+                  height: phoneheight < 850
+                      ? phoneheight * 0.60
+                      : phoneheight * 0.50,
                   decoration: BoxDecoration(
                     color: Appcolors.white,
                     borderRadius: BorderRadius.all(Radius.circular(20)),
                   ),
-                  child: SignupTextfields(),
+                  child: SignupTextfields(toggleLoading: toggleLoading),
                 ),
               ],
             ),
@@ -110,7 +133,8 @@ Widget signuppanelWidgets(int phonewidth, int phoneheight) {
 }
 
 class SignupTextfields extends StatefulWidget {
-  const SignupTextfields({super.key});
+  final void Function(bool value) toggleLoading;
+  const SignupTextfields({required this.toggleLoading, super.key});
 
   @override
   State<SignupTextfields> createState() => _SignupTextfieldsState();
@@ -122,6 +146,9 @@ class _SignupTextfieldsState extends State<SignupTextfields> {
   TextEditingController emailController = TextEditingController();
   TextEditingController passwordController = TextEditingController();
   TextEditingController confirmPasswordController = TextEditingController();
+
+  bool isPasswordVisible = true;
+  bool isConfirmPasswordVisible = true;
   @override
   Widget build(BuildContext context) {
     int phonewidth = MediaQuery.of(context).size.width.toInt();
@@ -138,7 +165,7 @@ class _SignupTextfieldsState extends State<SignupTextfields> {
             child: TextField(
               controller: firstNameController,
               textAlignVertical: TextAlignVertical.center,
-              cursorColor: Appcolors.white,
+              cursorColor: Appcolors.black,
 
               decoration: InputDecoration(
                 isDense: true,
@@ -161,7 +188,7 @@ class _SignupTextfieldsState extends State<SignupTextfields> {
             child: TextField(
               controller: lastNameController,
               textAlignVertical: TextAlignVertical.center,
-              cursorColor: Appcolors.white,
+              cursorColor: Appcolors.black,
 
               decoration: InputDecoration(
                 isDense: true,
@@ -183,7 +210,7 @@ class _SignupTextfieldsState extends State<SignupTextfields> {
           TextField(
             controller: emailController,
             textAlignVertical: TextAlignVertical.center,
-            cursorColor: Appcolors.white,
+            cursorColor: Appcolors.black,
 
             decoration: InputDecoration(
               isDense: true,
@@ -200,9 +227,30 @@ class _SignupTextfieldsState extends State<SignupTextfields> {
           TextField(
             controller: passwordController,
             textAlignVertical: TextAlignVertical.center,
-            cursorColor: Appcolors.white,
+            cursorColor: Appcolors.black,
+            obscureText: isPasswordVisible,
 
             decoration: InputDecoration(
+              suffixIcon: Padding(
+                padding: EdgeInsets.only(right: 8.0),
+                child: GestureDetector(
+                  onTap: () {
+                    setState(() {
+                      isPasswordVisible = !isPasswordVisible;
+                    });
+                  },
+                  child: Icon(
+                    isPasswordVisible ? Icons.visibility : Icons.visibility_off,
+                    color: Appcolors.defButtonColor,
+                    size: 23,
+                  ),
+                ),
+              ),
+              suffixIconConstraints: BoxConstraints(
+                minHeight: 23,
+                minWidth: 23,
+              ),
+
               isDense: true,
 
               contentPadding: EdgeInsets.symmetric(vertical: 7, horizontal: 5),
@@ -217,9 +265,32 @@ class _SignupTextfieldsState extends State<SignupTextfields> {
           TextField(
             controller: confirmPasswordController,
             textAlignVertical: TextAlignVertical.center,
-            cursorColor: Appcolors.white,
+            cursorColor: Appcolors.black,
+            obscureText: isConfirmPasswordVisible,
 
             decoration: InputDecoration(
+              suffixIcon: Padding(
+                padding: EdgeInsets.only(right: 8.0),
+                child: GestureDetector(
+                  onTap: () {
+                    setState(() {
+                      isConfirmPasswordVisible = !isConfirmPasswordVisible;
+                    });
+                  },
+                  child: Icon(
+                    isConfirmPasswordVisible
+                        ? Icons.visibility
+                        : Icons.visibility_off,
+                    color: Appcolors.defButtonColor,
+                    size: 23,
+                  ),
+                ),
+              ),
+              suffixIconConstraints: BoxConstraints(
+                minHeight: 23,
+                minWidth: 23,
+              ),
+
               isDense: true,
 
               contentPadding: EdgeInsets.symmetric(vertical: 7, horizontal: 5),
@@ -250,11 +321,50 @@ class _SignupTextfieldsState extends State<SignupTextfields> {
                   ],
                 ),
               ),
-             
+
               Padding(
-                padding: EdgeInsets.all(phonewidth > 400 ? phonewidth * 00.025 : phonewidth * 0.005),
+                padding: EdgeInsets.all(
+                  phonewidth > 400 ? phonewidth * 00.025 : phonewidth * 0.005,
+                ),
                 child: ElevatedButton(
-                  onPressed: () {
+                  onPressed: () async {
+                    widget.toggleLoading(true);
+                    try {
+                      String email = emailController.text.trim();
+                      String password = passwordController.text.trim();
+                      String confirmPassword = confirmPasswordController.text
+                          .trim();
+                      confirmPasswordController.text.trim();
+                      String firstname = firstNameController.text.trim();
+                      String lastname = lastNameController.text.trim();
+
+                      //! this method is in SignupBackend.dart
+                      final message = await usersignupMethod(
+                        email,
+                        password,
+                        confirmPassword,
+                        firstname,
+                        lastname,
+                      );
+                      if (!mounted) return;
+                      if (message != null) {
+                        showBeautifulSnackBar(
+                          context,
+                          message: message,
+                          type: SnackBarType.error,
+                        );
+                      } else {
+                        Navigator.pushNamed(context, AppRoutes.emailverify);
+                        showBeautifulSnackBar(
+                          context,
+                          message: "Account created successfully!",
+                          type: SnackBarType.success,
+                        );
+                       
+                      }
+                    } finally {
+                      widget.toggleLoading(false);
+                    }
                     //! will do something
                   },
                   style: ElevatedButton.styleFrom(

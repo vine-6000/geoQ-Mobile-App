@@ -3,7 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:mobile_geofencing_app/core/Decoration/Colors.dart';
 import 'package:mobile_geofencing_app/core/Decoration/Textstyles.dart';
 import 'package:mobile_geofencing_app/core/routes/app_routes.dart';
+import 'package:mobile_geofencing_app/core/widgets/Snakcbar.dart';
 import 'package:mobile_geofencing_app/core/widgets/backbutton.dart';
+import 'package:mobile_geofencing_app/core/widgets/Loadingwidget.dart';
+
+import 'UserAuthBackEnd.dart';
 
 class Loginpage extends StatefulWidget {
   const Loginpage({super.key});
@@ -13,23 +17,32 @@ class Loginpage extends StatefulWidget {
 }
 
 class _LoginpageState extends State<Loginpage> {
-  bool isSeen = true;
+  bool isSeen = false;
+  bool isloading = false;
 
   @override
   Widget build(BuildContext context) {
     int phonewidth = MediaQuery.of(context).size.width.toInt();
     int phoneheight = MediaQuery.of(context).size.height.toInt();
+
     return Scaffold(
       backgroundColor: Appcolors.defBGcolor,
 
       body: Stack(
         children: [
-          LoginPanel(context, setState, isSeen),
+          LoginPanel(context, setState, isSeen, isloading, toggleLoading),
           backbutton(context, phoneheight),
           geoQ(),
+          isloading ? Loadingwidget() : SizedBox.shrink(),
         ],
       ),
     );
+  }
+
+  void toggleLoading(bool value) {
+    setState(() {
+      isloading = value;
+    });
   }
 }
 
@@ -37,6 +50,8 @@ Widget LoginPanel(
   BuildContext context,
   void Function(VoidCallback fn)? setState,
   bool isSeen,
+  bool isloading,
+  void Function(bool value) toggleLoading,
 ) {
   int phonewidth = MediaQuery.of(context).size.width.toInt();
   int phoneheight = MediaQuery.of(context).size.height.toInt();
@@ -64,7 +79,7 @@ Widget LoginPanel(
                   width: 1, // pick your thickness
                 ),
               ),
-              child: LoginpanelWidgets(),
+              child: LoginpanelWidgets(toggleLoading: toggleLoading),
             ),
           ),
         ),
@@ -73,8 +88,12 @@ Widget LoginPanel(
   );
 }
 
+// callback to toggle loading
+
 class LoginpanelWidgets extends StatefulWidget {
-  LoginpanelWidgets({super.key});
+  final void Function(bool value) toggleLoading;
+
+  const LoginpanelWidgets({required this.toggleLoading, super.key});
 
   @override
   State<LoginpanelWidgets> createState() => _LoginpanelWidgetsState();
@@ -204,8 +223,36 @@ class _LoginpanelWidgetsState extends State<LoginpanelWidgets> {
                 SizedBox(height: phonewidth * 0.05),
                 Center(
                   child: ElevatedButton(
-                    onPressed: () {
-                      //! will do something
+                    onPressed: () async {
+                      widget.toggleLoading(true);
+                      try {
+                        String email = emailcontroller.text.trim();
+                        String password = passwordcontroller.text.trim();
+                        String? message = await userloginMethod(
+                          email,
+                          password,
+                        );
+                        if (message != null) {
+                          showBeautifulSnackBar(
+                            context,
+                            message: message,
+                            type: SnackBarType.error,
+                          );
+                          if (message ==
+                              "Account exists but is not verified! Redirecting to verification page") {
+                            Navigator.pushNamed(context, AppRoutes.emailverify);
+                          }
+                        } else {
+                          Navigator.pushNamed(context, AppRoutes.homepage);
+                          showBeautifulSnackBar(
+                            context,
+                            message: "Log in succesful!",
+                            type: SnackBarType.success,
+                          );
+                        }
+                      } finally {
+                        widget.toggleLoading(false);
+                      }
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Appcolors.defTextfieldBGcolor,

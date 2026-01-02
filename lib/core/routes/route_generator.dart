@@ -9,11 +9,12 @@ import '../../features/Getstarted.dart';
 // // Auth imports
 import '../../features/authentication/Loginpage.dart';
 // import '../../auth/LogInSystem/SignUp.dart';
-// import '../../auth/LogInSystem/EmailVerify.dart';
+import '../../features/authentication/EmailVerification.dart';
+import '../../features/authentication/Verified!.dart';
 // import '../../auth/LogInSystem/ForgotPassword.dart';
 
 // // Home import
-// import '../../features/home/PhoneHomepage.dart';
+import '../../features/home/Homepage.dart';
 
 // // Leaderboard import
 // import '../../features/Leaderboard/Leaderboards.dart';
@@ -67,12 +68,15 @@ class RouteGenerator {
       // case AppRoutes.forgotPassword:
       //   return MaterialPageRoute(builder: (_) => const Forgotpassword());
 
-      // case AppRoutes.emailverify:
-      //   return MaterialPageRoute(builder: (_) => const Emailverify());
+      case AppRoutes.emailverify:
+        return MaterialPageRoute(builder: (_) => const Verrifyingemail());
+
+      case AppRoutes.emailverified:
+        return MaterialPageRoute(builder: (_) => const Verified());
 
       // // Home
-      // case AppRoutes.phoneHomepage:
-      //   return MaterialPageRoute(builder: (_) => const PhoneHomepage());
+      case AppRoutes.homepage:
+        return MaterialPageRoute(builder: (_) => const Homepage());
 
       // // Main pages
       // case AppRoutes.leaderboards:

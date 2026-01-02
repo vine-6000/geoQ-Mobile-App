@@ -1,0 +1,320 @@
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
+import 'package:mobile_geofencing_app/core/Decoration/Colors.dart';
+import 'package:mobile_geofencing_app/core/Decoration/Textstyles.dart';
+import 'package:mobile_geofencing_app/core/routes/app_routes.dart';
+
+import 'package:mobile_geofencing_app/core/widgets/Applogo.dart';
+import 'package:mobile_geofencing_app/core/widgets/Snakcbar.dart';
+import 'package:mobile_geofencing_app/core/widgets/backbutton.dart';
+import 'UserAuthBackEnd.dart';
+import 'dart:async';
+
+class Verrifyingemail extends StatefulWidget {
+  const Verrifyingemail({super.key});
+
+  @override
+  State<Verrifyingemail> createState() => _VerrifyingemailState();
+}
+
+class _VerrifyingemailState extends State<Verrifyingemail> {
+  @override
+  void initState() {
+    sendemailimidietly();
+    startTimer();
+    super.initState();
+  }
+
+  Future<void> sendemailimidietly() async {
+    String? err = await Sendemailverification();
+    if (!mounted) return;
+    if (err != null) {
+      showBeautifulSnackBar(context, message: err, type: SnackBarType.error);
+    } else {
+      showBeautifulSnackBar(
+        context,
+        message: "Email verification has been sent",
+        type: SnackBarType.success,
+      );
+    }
+  }
+
+  Timer? _timer;
+  int secondsLeft = 0;
+
+  void startTimer() {
+    _timer?.cancel(); // stop any existing timer
+
+    setState(() {
+      secondsLeft = 60;
+    });
+
+    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (secondsLeft == 0) {
+        timer.cancel();
+      } else {
+        setState(() {
+          // print(secondsLeft);
+          secondsLeft--;
+        });
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    int phonewidth = MediaQuery.of(context).size.width.toInt();
+    int phoneheight = MediaQuery.of(context).size.height.toInt();
+    return Scaffold(
+      backgroundColor: Appcolors.defBGcolor,
+      body: Stack(
+        children: [
+          topBanner(context, phonewidth, phoneheight),
+          widgetsincenter(
+            context,
+            phonewidth,
+            phoneheight,
+            secondsLeft,
+            startTimer,
+          ),
+
+          backbutton(context, phoneheight),
+        ],
+      ),
+    );
+  }
+}
+
+Widget widgetsincenter(
+  BuildContext context,
+  int phWidth,
+  int phHeight,
+  int secondleft,
+  VoidCallback startthetimer,
+) {
+  final User? user = FirebaseAuth.instance.currentUser;
+
+  return SizedBox.expand(
+    child: Padding(
+      padding: EdgeInsets.only(bottom: phHeight * 0.167),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.end,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          CircleAvatar(
+            radius: phWidth * 0.27,
+            backgroundColor: Appcolors.white,
+            child: Center(
+              child: Text("✉", style: TextStyle(fontSize: phWidth * 0.35)),
+            ),
+          ),
+          SizedBox(height: 10),
+          boldlato("Account Verification", Appcolors.black, 25, 0.1),
+          SizedBox(height: 5),
+          Latostyle(
+            "A verification link has been sent",
+            Appcolors.black,
+            16,
+            0.1,
+          ),
+          Latostyle("to ${user!.email}", Appcolors.black, 16, 0.1),
+          SizedBox(height: 15),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Latostyle("Please check your email's ", Appcolors.black, 13, 0.1),
+              boldlato("SPAM", Appcolors.black, 13, 0.1),
+              Latostyle(" inbox", Appcolors.black, 13, 0.1),
+            ],
+          ),
+          SizedBox(height: phHeight * 0.03),
+          Buttons(secondsleft: secondleft, startthetimer: startthetimer),
+          (secondleft > 0)
+              ? Latostyle(
+                  "Please wait before resending: $secondleft",
+                  Appcolors.black,
+                  13,
+                  0.1,
+                )
+              : Latostyle("", Appcolors.black, 13, 0.1),
+        ],
+      ),
+    ),
+  );
+}
+
+class Buttons extends StatefulWidget {
+  const Buttons({
+    required this.secondsleft,
+    required this.startthetimer,
+    super.key,
+  });
+  final int secondsleft;
+  final VoidCallback startthetimer;
+  @override
+  State<Buttons> createState() => _ButtonsState();
+}
+
+class _ButtonsState extends State<Buttons> {
+  @override
+  Widget build(BuildContext context) {
+    int phWidth = MediaQuery.of(context).size.width.toInt();
+
+    return Column(
+      children: [
+        SizedBox(
+          child: SizedBox(
+            width: phWidth * 0.65,
+            height: phWidth * 0.075,
+            child: ElevatedButton(
+              onPressed: () async {
+                User? user = FirebaseAuth.instance.currentUser;
+
+                user!.reload();
+                if (!mounted) return;
+                if (user.emailVerified) {
+                  showBeautifulSnackBar(
+                    context,
+                    message: "Email has been verified",
+                    type: SnackBarType.success,
+                  );
+                  Navigator.pushNamed(context, AppRoutes.emailverified);
+                } else {
+                  showBeautifulSnackBar(
+                    context,
+                    message: "Your email is still not verified",
+                    type: SnackBarType.error,
+                  );
+                }
+              },
+
+              //Border.all(width: 0),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Appcolors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(
+                    10,
+                  ), // bigger = more rounded
+                ),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 0,
+                  vertical: 4.5,
+                ),
+              ),
+
+              child: boldlato(
+                "I have verified my Account",
+                Appcolors.black,
+                14,
+                0.1,
+              ),
+            ),
+          ),
+        ),
+        SizedBox(height: 20),
+        SizedBox(
+          child: SizedBox(
+            width: phWidth * 0.65,
+            height: phWidth * 0.075,
+            child: ElevatedButton(
+              onPressed: (widget.secondsleft > 0)
+                  ? null
+                  : () async {
+                      final String? errmessage = await Sendemailverification();
+                      if (!mounted) return;
+                      if (errmessage == null) {
+                        widget.startthetimer();
+                        showBeautifulSnackBar(
+                          context,
+                          message: "Email verification has been Re-Sent!",
+                          type: SnackBarType.success,
+                        );
+                      }
+                      if (errmessage == "Your email is already verified.") {
+                        showBeautifulSnackBar(
+                          context,
+                          message: errmessage!,
+                          type: SnackBarType.info,
+                        );
+                      } else {
+                        showBeautifulSnackBar(
+                          context,
+                          message: errmessage!,
+                          type: SnackBarType.error,
+                        );
+                      }
+                    },
+
+              //Border.all(width: 0),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: (widget.secondsleft > 0)
+                    ? Colors.grey
+                    : Appcolors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(
+                    10,
+                  ), // bigger = more rounded
+                ),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 0,
+                  vertical: 4.5,
+                ),
+              ),
+
+              child: boldlato(
+                "Resend Email Verification",
+                Appcolors.black,
+                14,
+                0.1,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+Widget topBanner(BuildContext context, int phWidth, int phHeight) {
+  return Container(
+    width: phWidth.toDouble(),
+    height: phHeight * 0.22,
+
+    decoration: BoxDecoration(
+      color: Appcolors.defButtonColor,
+      borderRadius: BorderRadius.only(
+        bottomRight: Radius.circular(10),
+        bottomLeft: Radius.circular(10),
+      ),
+    ),
+
+    child: Align(
+      alignment: Alignment.topLeft,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(phHeight * 0.03, phHeight * 0.05, 0, 0),
+        child: NEWandImprovedApplogo(
+          width: 125,
+          color: Appcolors.white,
+          deccolor: Appcolors.white,
+        ),
+      ),
+    ),
+  );
+}
+
+class Verifiedemail extends StatelessWidget {
+  const Verifiedemail({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const Placeholder();
+  }
+}

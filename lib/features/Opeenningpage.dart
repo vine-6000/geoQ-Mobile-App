@@ -6,6 +6,8 @@ import '../core/routes/app_routes.dart';
 import '../core/Decoration/Colors.dart';
 import '../core/widgets/Applogo.dart';
 
+import 'package:flutter/gestures.dart';
+
 class Oppenningpage extends StatefulWidget {
   const Oppenningpage({super.key});
 
@@ -22,17 +24,28 @@ class _OppenningpageState extends State<Oppenningpage> {
         child: Stack(
           alignment: Alignment.center,
           children: [
-            Applogo(width: 110.0, color: Appcolors.defButtonColor),
-
-            Column(
-              children: [
-                SizedBox(height: MediaQuery.of(context).size.height * 0.70),
-                Getstatedbutton(context),
-                SizedBox(height: MediaQuery.of(context).size.height * 0.01),
-
-                Aboutus(context),
-              ],
+            NEWandImprovedApplogo(
+              width: 110.0,
+              color: Appcolors.defButtonColor,
+              deccolor: Appcolors.defButtonColor,
             ),
+
+            Padding(
+              padding: EdgeInsets.only(
+                bottom: MediaQuery.of(context).size.height * 0.2,
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  Getstatedbutton(context),
+                  SizedBox(height: MediaQuery.of(context).size.height * 0.01),
+
+                  Aboutus(context),
+                  Termsofuse(context),
+                ],
+              ),
+            ),
+
             // Align(
             //   alignment: Alignment.topCenter,
             //   child: Container(
@@ -99,6 +112,23 @@ Widget Aboutus(BuildContext context) {
           fontWeight: FontWeight.bold,
         ),
       ),
+    ),
+  );
+}
+
+Widget Termsofuse(BuildContext context) {
+  return SelectableText.rich(
+    TextSpan(
+      children: [
+        TextSpan(
+          text: 'Terms Of Use and Privace Policies',
+          style: TextStyle(color: Colors.black, fontWeight: FontWeight.w600),
+          recognizer: TapGestureRecognizer()
+            ..onTap = () {
+              Navigator.pushNamed(context, "");
+            },
+        ),
+      ],
     ),
   );
 }

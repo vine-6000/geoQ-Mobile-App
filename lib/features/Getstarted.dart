@@ -19,7 +19,13 @@ class Getstarted extends StatelessWidget {
       backgroundColor: Appcolors.defBGcolor,
       body: Stack(
         children: [
-          Center(child: Applogo(width: 110, color: Appcolors.defButtonColor)),
+          Center(
+            child: NEWandImprovedApplogo(
+              width: 110,
+              color: Appcolors.defButtonColor,
+              deccolor: Appcolors.defButtonColor,
+            ),
+          ),
           backbutton(context, phoneheight),
           Buttons(context),
         ],
