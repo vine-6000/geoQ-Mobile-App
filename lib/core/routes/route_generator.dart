@@ -10,15 +10,17 @@ import '../../features/Getstarted.dart';
 import '../../features/authentication/Loginpage.dart';
 // import '../../auth/LogInSystem/SignUp.dart';
 import '../../features/authentication/EmailVerification.dart';
-import '../../features/authentication/Verified!.dart';
+import '../../features/authentication/Userverified.dart';
 // import '../../auth/LogInSystem/ForgotPassword.dart';
 
-// // Home import
+// Home import
 import '../../features/home/Homepage.dart';
 
-// // Leaderboard import
-// import '../../features/Leaderboard/Leaderboards.dart';
+// AddstudentInfo
+import '../../features/addStudent/addStudentUI.dart';
 
+// AddcarInfo
+import '../../features/addcar/addcarUI.dart';
 // // Timeline imports
 // import '../../features/Timeline(Dates)/Timeline.dart';
 
@@ -74,60 +76,17 @@ class RouteGenerator {
       case AppRoutes.emailverified:
         return MaterialPageRoute(builder: (_) => const Verified());
 
-      // // Home
+      // Home
       case AppRoutes.homepage:
         return MaterialPageRoute(builder: (_) => const Homepage());
 
-      // // Main pages
-      // case AppRoutes.leaderboards:
-      //   return MaterialPageRoute(builder: (_) => const Leaderboards());
+      // AddstudentInfo
+      case AppRoutes.addstudentinfo:
+        return MaterialPageRoute(builder: (_) => const Addstudentui());
 
-      // case AppRoutes.timeline:
-      //   return MaterialPageRoute(builder: (_) => const Timeline());
-
-      // case AppRoutes.customerService:
-      //   return MaterialPageRoute(builder: (_) => const Customerservice());
-
-      // // Members
-      // case AppRoutes.appAndNavbar:
-      //   return MaterialPageRoute(builder: (_) => const AppandNavbar());
-
-      // case AppRoutes.teachersList:
-      //   return MaterialPageRoute(builder: (_) => const TeachersList());
-
-      // case AppRoutes.studentsList:
-      //   return MaterialPageRoute(builder: (_) => const StudentsList());
-
-      // // Timeline/Memories
-
-      // case AppRoutes.memories3Layouts:
-      //   return MaterialPageRoute(builder: (_) => const Memories3Layouts1());
-
-      // // user comments
-
-      // case AppRoutes.userComments:
-      //   return MaterialPageRoute(builder: (_) => const Usercomments());
-
-      // // Navigation drawer pages
-      // case AppRoutes.manageAccount:
-      //   return MaterialPageRoute(builder: (_) => const ManageAccount());
-
-      // case AppRoutes.editaccount:
-      //   return MaterialPageRoute(builder: (_) => const Edituseraccount());
-
-      // case AppRoutes.aboutPhone:
-      //   return MaterialPageRoute(builder: (_) => const AboutPhone());
-
-      // case AppRoutes.currentUpdate:
-      //   return MaterialPageRoute(builder: (_) => const CurrentUpdate());
-
-      // // Test/Debug
-      // case AppRoutes.see:
-      //   return MaterialPageRoute(builder: (_) => const Seeusertest());
-
-      // // Loadingscreen
-      // case AppRoutes.loading:
-      //   return MaterialPageRoute(builder: (_) => const LoadingScreen());
+      // AddcarInfo
+      case AppRoutes.addcarinfo:
+        return MaterialPageRoute(builder: (_) => const Addcarui());
 
       default:
         return _errorRoute();

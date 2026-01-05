@@ -31,6 +31,7 @@ void showBeautifulSnackBar(
   required String message,
   required SnackBarType type,
 }) {
+  final keyboardHeight = MediaQuery.of(context).viewInsets.bottom;
   final messenger = ScaffoldMessenger.of(context);
 
   // Kill any currently showing SnackBar
@@ -41,7 +42,8 @@ void showBeautifulSnackBar(
   ScaffoldMessenger.of(context).showSnackBar(
     SnackBar(
       content: Container(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(16),
+
         decoration: BoxDecoration(
           color: config.backgroundColor,
           borderRadius: BorderRadius.circular(12),
@@ -97,7 +99,10 @@ void showBeautifulSnackBar(
       backgroundColor: Colors.transparent,
       elevation: 0,
       behavior: SnackBarBehavior.floating,
-      margin: const EdgeInsets.all(16),
+      margin: EdgeInsets.only(
+        bottom: keyboardHeight > 0 ? keyboardHeight + 8 : 16,
+      ),
+
       duration: const Duration(seconds: 4),
     ),
   );

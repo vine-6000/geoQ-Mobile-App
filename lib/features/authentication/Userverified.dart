@@ -38,7 +38,7 @@ Widget widgetsincenter(BuildContext context, int phWidth, int phHeight) {
         SizedBox(height: phHeight * 0.06),
         ElevatedButton(
           onPressed: () {
-           Navigator.pushNamedAndRemoveUntil(
+            Navigator.pushNamedAndRemoveUntil(
               context,
               AppRoutes.homepage,
               (route) => false, // Remove ALL previous routes
@@ -51,7 +51,7 @@ Widget widgetsincenter(BuildContext context, int phWidth, int phHeight) {
             ),
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 3),
           ),
-          child: Latostyle('Continue', Appcolors.defTextfieldBGcolor, 18, 1.5),
+          child: Lato('Continue', Appcolors.defTextfieldBGcolor, 18, 1.5),
         ),
       ],
     ),

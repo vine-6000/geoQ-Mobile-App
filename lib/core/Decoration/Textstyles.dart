@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mobile_geofencing_app/core/Decoration/Colors.dart';
 
-class Latostyle extends StatelessWidget {
+class Lato extends StatelessWidget {
   final String text;
   final Color color;
   final double size;
   final double letterSpacing;
 
-  Latostyle(this.text, this.color, this.size, this.letterSpacing, {super.key});
+  Lato(this.text, this.color, this.size, this.letterSpacing, {super.key});
   @override
   Widget build(BuildContext context) {
     return Text(
@@ -106,6 +106,62 @@ class Quicksand extends StatelessWidget {
           color: color,
           fontSize: size,
           fontWeight: FontWeight.bold,
+        ),
+      ),
+    );
+  }
+}
+
+class HammersmithOne extends StatelessWidget {
+  final String text;
+  final Color color;
+  final double size;
+  final double letterSpacing;
+  const HammersmithOne(
+    this.text,
+    this.color,
+    this.size,
+    this.letterSpacing, {
+    super.key,
+  });
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      text,
+      style: GoogleFonts.hammersmithOne(
+        textStyle: TextStyle(
+          letterSpacing: letterSpacing,
+          color: color,
+          fontSize: size,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+    );
+  }
+}
+
+class Geologica extends StatelessWidget {
+  final String text;
+  final Color color;
+  final double size;
+  final double letterSpacing;
+  const Geologica(
+    this.text,
+    this.color,
+    this.size,
+    this.letterSpacing, {
+    super.key,
+  });
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      text,
+      style: GoogleFonts.geologica(
+        textStyle: TextStyle(
+          letterSpacing: letterSpacing,
+          color: color,
+          fontSize: size,
+          fontWeight: FontWeight.w400,
         ),
       ),
     );

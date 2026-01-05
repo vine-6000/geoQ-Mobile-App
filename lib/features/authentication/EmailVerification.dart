@@ -118,33 +118,33 @@ Widget widgetsincenter(
           SizedBox(height: 10),
           boldlato("Account Verification", Appcolors.black, 25, 0.1),
           SizedBox(height: 5),
-          Latostyle(
+          Lato(
             "A verification link has been sent",
             Appcolors.black,
             16,
             0.1,
           ),
-          Latostyle("to ${user!.email}", Appcolors.black, 16, 0.1),
+          Lato("to ${user!.email}", Appcolors.black, 16, 0.1),
           SizedBox(height: 15),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Latostyle("Please check your email's ", Appcolors.black, 13, 0.1),
+              Lato("Please check your email's ", Appcolors.black, 13, 0.1),
               boldlato("SPAM", Appcolors.black, 13, 0.1),
-              Latostyle(" inbox", Appcolors.black, 13, 0.1),
+              Lato(" inbox", Appcolors.black, 13, 0.1),
             ],
           ),
           SizedBox(height: phHeight * 0.03),
           Buttons(secondsleft: secondleft, startthetimer: startthetimer),
           (secondleft > 0)
-              ? Latostyle(
+              ? Lato(
                   "Please wait before resending: $secondleft",
                   Appcolors.black,
                   13,
                   0.1,
                 )
-              : Latostyle("", Appcolors.black, 13, 0.1),
+              : Lato("", Appcolors.black, 13, 0.1),
         ],
       ),
     ),

@@ -52,12 +52,12 @@ Widget Buttons(BuildContext context) {
             ),
             padding: const EdgeInsets.symmetric(horizontal: 80, vertical: 7),
           ),
-          child: Latostyle('Login', Appcolors.white, 22, 1.5),
+          child: Lato('Login', Appcolors.white, 22, 1.5),
         ),
         SizedBox(height: 5),
-        Latostyle("or", Appcolors.black, 18, 0),
+        Lato("or", Appcolors.black, 18, 0),
         SizedBox(height: 5),
-        Latostyle("Create an account and register", Appcolors.black, 16, 0),
+        Lato("Create an account and register", Appcolors.black, 16, 0),
         SizedBox(height: 3),
         ElevatedButton(
           onPressed: () {

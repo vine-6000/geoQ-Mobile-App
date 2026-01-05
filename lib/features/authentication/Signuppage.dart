@@ -5,6 +5,7 @@ import 'package:mobile_geofencing_app/core/routes/app_routes.dart';
 import 'package:mobile_geofencing_app/core/widgets/Snakcbar.dart';
 import 'package:mobile_geofencing_app/core/widgets/backbutton.dart';
 import 'package:mobile_geofencing_app/core/widgets/Loadingwidget.dart';
+import 'package:mobile_geofencing_app/core/widgets/geoqbottombar.dart';
 
 import 'UserAuthBackEnd.dart';
 
@@ -24,13 +25,14 @@ class _SignuppageState extends State<Signuppage> {
     int phoneheight = MediaQuery.of(context).size.height.toInt();
 
     return Scaffold(
+      resizeToAvoidBottomInset: false,
       backgroundColor: Appcolors.defBGcolor,
       body: Stack(
         children: [
           topleftbox(phonewidth, phoneheight),
           signuppanelWidgets(phonewidth, phoneheight, toggleLoading),
           backbutton(context, phoneheight),
-          geoQ(),
+          geoQ1(),
           isloading ? Loadingwidget() : SizedBox.shrink(),
         ],
       ),
@@ -63,8 +65,8 @@ Widget topleftbox(int phonewidth, int phoneheight) {
           mainAxisAlignment: MainAxisAlignment.end,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Latostyle("Create Account", Appcolors.white, 35, 1),
-            Latostyle("Setting up Account", Appcolors.white, 17, 1),
+            Lato("Create Account", Appcolors.white, 35, 1),
+            Lato("Setting up Account", Appcolors.white, 17, 1),
           ],
         ),
       ),
@@ -83,7 +85,7 @@ Widget signuppanelWidgets(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Padding(
-          padding: EdgeInsets.only(bottom: phoneheight * 0.15),
+          padding: EdgeInsets.only(bottom: phoneheight * 0.165),
           child: SizedBox(
             width: phonewidth * 0.85,
             child: Column(
@@ -101,7 +103,7 @@ Widget signuppanelWidgets(
                           18,
                           0,
                         ),
-                        Latostyle(
+                        Lato(
                           "Enter the following information",
                           Appcolors.defButtonColor,
                           14.5,
@@ -112,16 +114,29 @@ Widget signuppanelWidgets(
                   ),
                 ),
                 Container(
-                  //! The signup panel WIDTH AND HEIGHT
                   width: phonewidth * 0.85,
-                  height: phoneheight < 850
-                      ? phoneheight * 0.60
-                      : phoneheight * 0.50,
+                  height: 450,
                   decoration: BoxDecoration(
                     color: Appcolors.white,
-                    borderRadius: BorderRadius.all(Radius.circular(20)),
+                    borderRadius: BorderRadius.circular(20),
                   ),
-                  child: SignupTextfields(toggleLoading: toggleLoading),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      return SingleChildScrollView(
+                        reverse: true,
+                        padding: EdgeInsets.only(
+                          bottom:
+                              MediaQuery.of(context).viewInsets.bottom * 0.5,
+                        ),
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minHeight: constraints.maxHeight,
+                          ),
+                          child: SignupTextfields(toggleLoading: toggleLoading),
+                        ),
+                      );
+                    },
+                  ),
                 ),
               ],
             ),
@@ -131,6 +146,22 @@ Widget signuppanelWidgets(
     ),
   );
 }
+// LayoutBuilder(
+//                     builder: (context, constraints) {
+//                       return SingleChildScrollView(
+//                         reverse: true,
+//                         padding: EdgeInsets.only(//!adjust the space below the tezt fields
+//                           bottom: MediaQuery.of(context).viewInsets.bottom,
+//                         ),
+//                         child: ConstrainedBox(
+//                           constraints: BoxConstraints(
+//                             minHeight: constraints.maxHeight,
+//                           ),
+//                           child: //!child of the container before
+//                         ),
+//                       );
+//                     },
+//                   ),
 
 class SignupTextfields extends StatefulWidget {
   final void Function(bool value) toggleLoading;
@@ -310,9 +341,9 @@ class _SignupTextfieldsState extends State<SignupTextfields> {
                   mainAxisAlignment: MainAxisAlignment.start,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Latostyle("Some red text I cant read", Colors.red, 14, 0),
+                    Lato("Some red text I cant read", Colors.red, 14, 0),
                     SizedBox(height: phoneheight * 0.005),
-                    Latostyle(
+                    Lato(
                       "Some longer text that i cant read so I put this long sentence as a replacement for it :)",
                       Appcolors.defButtonColor,
                       12.5,
@@ -360,7 +391,6 @@ class _SignupTextfieldsState extends State<SignupTextfields> {
                           message: "Account created successfully!",
                           type: SnackBarType.success,
                         );
-                       
                       }
                     } finally {
                       widget.toggleLoading(false);

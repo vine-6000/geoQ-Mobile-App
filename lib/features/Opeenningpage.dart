@@ -7,6 +7,10 @@ import '../core/Decoration/Colors.dart';
 import '../core/widgets/Applogo.dart';
 
 import 'package:flutter/gestures.dart';
+import 'CheckAppVer.dart';
+import 'NeedtoUpdate.dart';
+
+final String currentAppVersion = "0.3.0";
 
 class Oppenningpage extends StatefulWidget {
   const Oppenningpage({super.key});
@@ -16,49 +20,88 @@ class Oppenningpage extends StatefulWidget {
 }
 
 class _OppenningpageState extends State<Oppenningpage> {
+  String requiredVersion = "Unknown";
+
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      sendAndgetVersionapp();
+    });
+  }
+
+  Future<void> sendAndgetVersionapp() async {
+    String? returnedval = await checkAppVersion();
+
+    if (!mounted) return;
+    if (returnedval != null) {
+      requiredVersion = returnedval;
+      showBeautifulSnackBar(
+        context,
+        message: "Got needed version",
+        type: SnackBarType.success,
+      );
+      setState(() {});
+    } else {
+      showBeautifulSnackBar(
+        context,
+        message: "Failed to get needed version",
+        type: SnackBarType.error,
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Appcolors.defBGcolor,
-      body: Center(
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            NEWandImprovedApplogo(
-              width: 110.0,
-              color: Appcolors.defButtonColor,
-              deccolor: Appcolors.defButtonColor,
-            ),
-
-            Padding(
-              padding: EdgeInsets.only(
-                bottom: MediaQuery.of(context).size.height * 0.2,
-              ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.end,
+    return (currentAppVersion == requiredVersion)
+        ? Scaffold(
+            backgroundColor: Appcolors.defBGcolor,
+            body: Center(
+              child: Stack(
+                alignment: Alignment.center,
                 children: [
-                  Getstatedbutton(context),
-                  SizedBox(height: MediaQuery.of(context).size.height * 0.01),
+                  NEWandImprovedApplogo(
+                    width: 110.0,
+                    color: Appcolors.defButtonColor,
+                    deccolor: Appcolors.defButtonColor,
+                  ),
 
-                  Aboutus(context),
-                  Termsofuse(context),
+                  Padding(
+                    padding: EdgeInsets.only(
+                      bottom: MediaQuery.of(context).size.height * 0.2,
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        Getstatedbutton(context),
+                        SizedBox(
+                          height: MediaQuery.of(context).size.height * 0.01,
+                        ),
+
+                        Aboutus(context),
+                        Termsofuse(context),
+                      ],
+                    ),
+                  ),
+
+                  // Align(
+                  //   alignment: Alignment.topCenter,
+                  //   child: Container(
+                  //     color: Colors.grey.shade600,
+                  //     width: MediaQuery.of(context).size.width * 0.8,
+                  //     height: MediaQuery.of(context).size.height * 0.3,
+                  //     child: CustomPaint(painter: Rectangle()),
+                  //   ),
+                  // ),
                 ],
               ),
             ),
-
-            // Align(
-            //   alignment: Alignment.topCenter,
-            //   child: Container(
-            //     color: Colors.grey.shade600,
-            //     width: MediaQuery.of(context).size.width * 0.8,
-            //     height: MediaQuery.of(context).size.height * 0.3,
-            //     child: CustomPaint(painter: Rectangle()),
-            //   ),
-            // ),
-          ],
-        ),
-      ),
-    );
+          )
+        : UpdateRequiredPage(
+            currentVersion: currentAppVersion,
+            requiredVersion: requiredVersion,
+          );
   }
 }
 

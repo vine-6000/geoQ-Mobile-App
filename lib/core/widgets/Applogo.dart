@@ -15,64 +15,68 @@ class Applogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: width,
-      child: Container(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Horizontal lines decoration
-            _buildLines(),
+    return MediaQuery.removeViewInsets(
+      context: context,
+      removeBottom: true,
+      child: SizedBox(
+        width: width,
+        child: Container(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Horizontal lines decoration
+              _buildLines(),
 
-            // Main text
-            Row(
-              children: [
-                Text(
-                  'g',
-                  style: GoogleFonts.lato(
-                    decorationThickness: 1.5,
-                    fontSize: width * 0.36,
-                    fontWeight: FontWeight.w900,
-                    color: color,
-                    height: 1,
+              // Main text
+              Row(
+                children: [
+                  Text(
+                    'g',
+                    style: GoogleFonts.lato(
+                      decorationThickness: 1.5,
+                      fontSize: width * 0.36,
+                      fontWeight: FontWeight.w900,
+                      color: color,
+                      height: 1,
+                    ),
                   ),
-                ),
-                SizedBox(width: 1.5),
-                Text(
-                  'eoQ',
-                  style: GoogleFonts.lato(
-                    letterSpacing: 1.5,
-                    decoration: TextDecoration.underline,
-                    decorationColor: deccolor,
-                    decorationThickness: 0.8,
-                    fontSize: width * 0.36,
-                    fontWeight: FontWeight.w900,
-                    color: color,
-                    height: 1,
+                  SizedBox(width: 1.5),
+                  Text(
+                    'eoQ',
+                    style: GoogleFonts.lato(
+                      letterSpacing: 1.5,
+                      decoration: TextDecoration.underline,
+                      decorationColor: deccolor,
+                      decorationThickness: 0.8,
+                      fontSize: width * 0.36,
+                      fontWeight: FontWeight.w900,
+                      color: color,
+                      height: 1,
+                    ),
                   ),
-                ),
-              ],
-            ),
+                ],
+              ),
 
-            const SizedBox(height: 4),
+              const SizedBox(height: 4),
 
-            // Subtitle
-            Align(
-              alignment: AlignmentGeometry.topRight,
-              child: SizedBox(
-                width: width * 0.8,
-                child: Text(
-                  'smart queue',
-                  style: GoogleFonts.padauk(
-                    fontSize: width * 0.14,
-                    color: color,
-                    letterSpacing: 0.1,
+              // Subtitle
+              Align(
+                alignment: AlignmentGeometry.topRight,
+                child: SizedBox(
+                  width: width * 0.8,
+                  child: Text(
+                    'smart queue',
+                    style: GoogleFonts.padauk(
+                      fontSize: width * 0.14,
+                      color: color,
+                      letterSpacing: 0.1,
+                    ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -140,7 +144,7 @@ class NEWandImprovedApplogo extends StatelessWidget {
           alignment: Alignment.center,
           children: [
             Positioned(top: 0, left: 0, child: _buildLines()),
-            Positioned(top: 12, left: 0, child: geoQ()),
+            Positioned(top: 12, left: 0, child: geoQ(context)),
             (width < 125)
                 ? Positioned(top: 63, left: 27, child: underline())
                 : Positioned(
@@ -171,32 +175,36 @@ class NEWandImprovedApplogo extends StatelessWidget {
     );
   }
 
-  Widget geoQ() {
-    return Row(
-      children: [
-        Text(
-          'g',
-          style: GoogleFonts.lato(
-            letterSpacing: 1.5,
+  Widget geoQ(BuildContext context) {
+    return MediaQuery.removeViewInsets(
+      context: context,
+      removeBottom: true,
+      child: Row(
+        children: [
+          Text(
+            'g',
+            style: GoogleFonts.lato(
+              letterSpacing: 1.5,
 
-            fontSize: width * 0.45,
-            fontWeight: FontWeight.w700,
-            color: color,
-            height: 1,
+              fontSize: width * 0.45,
+              fontWeight: FontWeight.w700,
+              color: color,
+              height: 1,
+            ),
           ),
-        ),
-        Text(
-          'eoQ',
-          style: GoogleFonts.lato(
-            letterSpacing: 1.5,
+          Text(
+            'eoQ',
+            style: GoogleFonts.lato(
+              letterSpacing: 1.5,
 
-            fontSize: width * 0.36,
-            fontWeight: FontWeight.w900,
-            color: color,
-            height: 1,
+              fontSize: width * 0.36,
+              fontWeight: FontWeight.w900,
+              color: color,
+              height: 1,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 

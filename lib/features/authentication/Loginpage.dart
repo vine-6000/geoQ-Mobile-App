@@ -1,11 +1,14 @@
+import 'package:awesome_dialog/awesome_dialog.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:mobile_geofencing_app/core/Decoration/Colors.dart';
 import 'package:mobile_geofencing_app/core/Decoration/Textstyles.dart';
 import 'package:mobile_geofencing_app/core/routes/app_routes.dart';
 import 'package:mobile_geofencing_app/core/widgets/Snakcbar.dart';
 import 'package:mobile_geofencing_app/core/widgets/backbutton.dart';
 import 'package:mobile_geofencing_app/core/widgets/Loadingwidget.dart';
+import 'package:mobile_geofencing_app/core/widgets/geoqbottombar.dart';
 
 import 'UserAuthBackEnd.dart';
 
@@ -26,13 +29,14 @@ class _LoginpageState extends State<Loginpage> {
     int phoneheight = MediaQuery.of(context).size.height.toInt();
 
     return Scaffold(
+      resizeToAvoidBottomInset: false,
       backgroundColor: Appcolors.defBGcolor,
 
       body: Stack(
         children: [
           LoginPanel(context, setState, isSeen, isloading, toggleLoading),
           backbutton(context, phoneheight),
-          geoQ(),
+          geoQ1(),
           isloading ? Loadingwidget() : SizedBox.shrink(),
         ],
       ),
@@ -79,7 +83,24 @@ Widget LoginPanel(
                   width: 1, // pick your thickness
                 ),
               ),
-              child: LoginpanelWidgets(toggleLoading: toggleLoading),
+
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  return SingleChildScrollView(
+                   reverse: true,
+                    padding: EdgeInsets.only(
+                      //!adjust the space below the tezt fields
+                      bottom: MediaQuery.of(context).viewInsets.bottom * 0.5,
+                    ),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight: constraints.maxHeight,
+                      ),
+                      child: LoginpanelWidgets(toggleLoading: toggleLoading),
+                    ),
+                  );
+                },
+              ),
             ),
           ),
         ),
@@ -239,8 +260,8 @@ class _LoginpanelWidgetsState extends State<LoginpanelWidgets> {
                             type: SnackBarType.error,
                           );
                           if (message ==
-                              "Account exists but is not verified! Redirecting to verification page") {
-                            Navigator.pushNamed(context, AppRoutes.emailverify);
+                              "Account exists but is not verified!") {
+                            wantToVerify(context);
                           }
                         } else {
                           Navigator.pushNamed(context, AppRoutes.homepage);
@@ -306,4 +327,46 @@ class _LoginpanelWidgetsState extends State<LoginpanelWidgets> {
       ),
     );
   }
+}
+
+wantToVerify(BuildContext context) {
+  return AwesomeDialog(
+    context: context,
+    dialogType: DialogType.noHeader, // Remove icon
+    animType: AnimType.bottomSlide,
+
+    // Title
+    title: 'Email NOT Verified!',
+    titleTextStyle: GoogleFonts.poppins(
+      fontSize: 24,
+      fontWeight: FontWeight.bold,
+      color: Colors.black,
+    ),
+
+    // Description
+    desc:
+        'Your Email account appears to be not verified, would you like to verify it?',
+    descTextStyle: GoogleFonts.poppins(
+      fontSize: 16,
+      color: Colors.grey[700],
+      fontWeight: FontWeight.w500,
+    ),
+
+    // Buttons
+    btnOkText: 'Continue',
+    btnOkColor: Appcolors.defButtonColor,
+    btnOkOnPress: () {
+      Navigator.pushNamed(context, AppRoutes.emailverify);
+    },
+
+    // Optional cancel button
+    btnCancelText: 'Not now',
+    btnCancelOnPress: () {},
+
+    // Styling
+    dialogBackgroundColor: Colors.white,
+    padding: EdgeInsets.all(20),
+    borderSide: BorderSide(color: Appcolors.defButtonColor, width: 2),
+    width: MediaQuery.of(context).size.width * 0.99,
+  ).show();
 }

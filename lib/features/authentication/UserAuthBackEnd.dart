@@ -71,7 +71,7 @@ Future<String?> updatedatabase(
 
   String first_letter = firstname[0].toUpperCase();
   String last_letter = lastname[0].toUpperCase();
-  String userUniqueId = "$first_letter$last_letter$numOfUsers";
+  String userUniqueId = "$first_letter$last_letter - 00$numOfUsers";
 
   final updateNumSuccess = await databaseService.writeAnyData(
     'Num_of_Users',
@@ -88,20 +88,10 @@ Future<String?> updatedatabase(
     'email': email,
     'displayName': displayName,
     'role': 'driver',
-    'unique-Id': userUniqueId,
-    'user-cars': {
-      "car1": {
-        "carbrand": "Toyota",
-        "platenumber": "ABC123",
-        "carcolor": "Red",
-      },
-      "car2": {"carbrand": "Vios", "platenumber": "DEF567", "carcolor": "Blue"},
-      "car3": {
-        "carbrand": "Montero",
-        "platenumber": "IDK909",
-        "carcolor": "White",
-      },
-    },
+    'uniqueId': userUniqueId,
+    'createdAt': getFormattedDate(),
+    'userCars': {},
+    'userStudents': {},
   };
 
   final pathOfUserData = "Users/${user.uid}";
@@ -132,6 +122,23 @@ Future<String?> userloginMethod(String email, String password) async {
   }
   //if success, return null ,meaning no error message
   return null;
+}
+
+String getFormattedDate() {
+  DateTime date = DateTime.now();
+  String year = date.year.toString();
+  String month = date.month.toString().padLeft(2, '0');
+  String day = date.day.toString().padLeft(2, '0');
+
+  // Convert to 12-hour format
+  int hour = date.hour;
+  String period = hour >= 12 ? 'PM' : 'AM';
+  hour = hour > 12 ? hour - 12 : (hour == 0 ? 12 : hour);
+
+  String hourStr = hour.toString().padLeft(2, '0');
+  String minute = date.minute.toString().padLeft(2, '0');
+
+  return "$year-$month-$day $hourStr:$minute $period";
 }
 
 Future<String?> Sendemailverification() async {

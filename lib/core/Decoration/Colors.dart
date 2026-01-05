@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
 class Appcolors {
-  static Color defBGcolor = const Color.fromARGB(255, 127, 165, 239);
+  static Color defBGcolor = const Color.fromARGB(255, 180, 221, 255);
+  static Color lighterdefBGcolor = const Color.fromARGB(255, 215, 237, 255);
 
   static Color defButtonColor = const Color.fromARGB(255, 49, 50, 73);
   static Color defTextColor = const Color.fromARGB(255, 255, 255, 255);

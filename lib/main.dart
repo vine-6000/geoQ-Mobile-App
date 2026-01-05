@@ -2,29 +2,33 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:device_preview/device_preview.dart';
+import 'package:native_geofence/native_geofence.dart';
 
 import 'firebase_options.dart';
 import 'core/routes/app_routes.dart';
 import 'core/routes/route_generator.dart';
 
 void main() async {
+  // 1. MUST be first! This sets up the communication bridge
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Hide top & bottom system UI (immersive mode)
-  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+  // 2. Now you can initialize plugins
+  await NativeGeofenceManager.instance.initialize();
 
-  // Optional: lock orientation if needed for kiosk-style UX
-  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  // Hide top & bottom system UI
+  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
 
   // Initialize Firebase
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
-  runApp(
-    DevicePreview(
-      enabled: !bool.fromEnvironment('dart.vm.product'),
-      builder: (context) => const MyApp(),
-    ),
-  );
+  runApp(const MyApp());
+
+  // runApp(
+  //   DevicePreview(
+  //     enabled: !bool.fromEnvironment('dart.vm.product'),
+  //     builder: (context) => const MyApp(),
+  //   ),
+  // );
 }
 
 class MyApp extends StatelessWidget {
