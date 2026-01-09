@@ -178,7 +178,7 @@ class _ButtonsState extends State<Buttons> {
               onPressed: () async {
                 User? user = FirebaseAuth.instance.currentUser;
 
-                user!.reload();
+                await user!.reload();
                 if (!mounted) return;
                 if (user.emailVerified) {
                   showBeautifulSnackBar(

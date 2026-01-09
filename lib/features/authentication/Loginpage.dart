@@ -87,7 +87,7 @@ Widget LoginPanel(
               child: LayoutBuilder(
                 builder: (context, constraints) {
                   return SingleChildScrollView(
-                   reverse: true,
+                    reverse: true,
                     padding: EdgeInsets.only(
                       //!adjust the space below the tezt fields
                       bottom: MediaQuery.of(context).viewInsets.bottom * 0.5,
@@ -260,7 +260,7 @@ class _LoginpanelWidgetsState extends State<LoginpanelWidgets> {
                             type: SnackBarType.error,
                           );
                           if (message ==
-                              "Account exists but is not verified!") {
+                              "Account exists but is not verified! Redi") {
                             wantToVerify(context);
                           }
                         } else {

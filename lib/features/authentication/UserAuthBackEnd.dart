@@ -69,9 +69,9 @@ Future<String?> updatedatabase(
 
   numOfUsers++;
 
-  String first_letter = firstname[0].toUpperCase();
-  String last_letter = lastname[0].toUpperCase();
-  String userUniqueId = "$first_letter$last_letter - 00$numOfUsers";
+  String firstLetter = firstname[0].toUpperCase();
+  String lastLetter = lastname[0].toUpperCase();
+  String userUniqueId = "$firstLetter$lastLetter - 00$numOfUsers";
 
   final updateNumSuccess = await databaseService.writeAnyData(
     'Num_of_Users',
@@ -90,6 +90,7 @@ Future<String?> updatedatabase(
     'role': 'driver',
     'uniqueId': userUniqueId,
     'createdAt': getFormattedDate(),
+    'activeVehicle': "none",
     'userCars': {},
     'userStudents': {},
   };

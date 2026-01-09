@@ -29,8 +29,12 @@ class _SignuppageState extends State<Signuppage> {
       backgroundColor: Appcolors.defBGcolor,
       body: Stack(
         children: [
-          topleftbox(phonewidth, phoneheight),
-          signuppanelWidgets(phonewidth, phoneheight, toggleLoading),
+          topleftbox(phonewidth: phonewidth, phoneheight: phoneheight),
+          signuppanelWidgets(
+            phonewidth: phonewidth,
+            phoneheight: phoneheight,
+            toggleLoading: toggleLoading,
+          ),
           backbutton(context, phoneheight),
           geoQ1(),
           isloading ? Loadingwidget() : SizedBox.shrink(),
@@ -46,106 +50,131 @@ class _SignuppageState extends State<Signuppage> {
   }
 }
 
-Widget topleftbox(int phonewidth, int phoneheight) {
-  return Align(
-    alignment: Alignment.topLeft,
+class topleftbox extends StatelessWidget {
+  final int phonewidth;
+  final int phoneheight;
+  const topleftbox({
+    required this.phoneheight,
+    required this.phonewidth,
+    super.key,
+  });
 
-    child: Container(
-      width: phonewidth * 0.85,
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.topLeft,
 
-      height: phoneheight * 0.18,
+      child: Container(
+        width: phonewidth * 0.85,
 
-      decoration: BoxDecoration(
-        color: Appcolors.defButtonColor,
-        borderRadius: const BorderRadius.only(bottomRight: Radius.circular(50)),
-      ),
-      child: Padding(
-        padding: EdgeInsets.all(phonewidth * 0.05),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.end,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Lato("Create Account", Appcolors.white, 35, 1),
-            Lato("Setting up Account", Appcolors.white, 17, 1),
-          ],
-        ),
-      ),
-    ),
-  );
-}
+        height: phoneheight * 0.18,
 
-Widget signuppanelWidgets(
-  int phonewidth,
-  int phoneheight,
-  void Function(bool value) toggleLoading,
-) {
-  return SizedBox.expand(
-    child: Column(
-      mainAxisAlignment: MainAxisAlignment.end,
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Padding(
-          padding: EdgeInsets.only(bottom: phoneheight * 0.165),
-          child: SizedBox(
-            width: phonewidth * 0.85,
-            child: Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(left: 10, bottom: 4),
-                  child: Align(
-                    alignment: Alignment.topLeft,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        boldlato(
-                          "Create your account",
-                          Appcolors.defButtonColor,
-                          18,
-                          0,
-                        ),
-                        Lato(
-                          "Enter the following information",
-                          Appcolors.defButtonColor,
-                          14.5,
-                          0,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                Container(
-                  width: phonewidth * 0.85,
-                  height: 450,
-                  decoration: BoxDecoration(
-                    color: Appcolors.white,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      return SingleChildScrollView(
-                        reverse: true,
-                        padding: EdgeInsets.only(
-                          bottom:
-                              MediaQuery.of(context).viewInsets.bottom * 0.5,
-                        ),
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(
-                            minHeight: constraints.maxHeight,
-                          ),
-                          child: SignupTextfields(toggleLoading: toggleLoading),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              ],
-            ),
+        decoration: BoxDecoration(
+          color: Appcolors.defButtonColor,
+          borderRadius: const BorderRadius.only(
+            bottomRight: Radius.circular(50),
           ),
         ),
-      ],
-    ),
-  );
+        child: Padding(
+          padding: EdgeInsets.all(phonewidth * 0.05),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.end,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Lato("Create Account", Appcolors.white, 35, 1),
+              Lato("Setting up Account", Appcolors.white, 17, 1),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
+
+class signuppanelWidgets extends StatelessWidget {
+  final int phonewidth;
+  final int phoneheight;
+  final void Function(bool value) toggleLoading;
+  const signuppanelWidgets({
+    required this.phonewidth,
+    required this.phoneheight,
+    required this.toggleLoading,
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox.expand(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.end,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Padding(
+            padding: EdgeInsets.only(bottom: phoneheight * 0.165),
+            child: SizedBox(
+              width: phonewidth * 0.85,
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(left: 10, bottom: 4),
+                    child: Align(
+                      alignment: Alignment.topLeft,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          boldlato(
+                            "Create your account",
+                            Appcolors.defButtonColor,
+                            18,
+                            0,
+                          ),
+                          Lato(
+                            "Enter the following information",
+                            Appcolors.defButtonColor,
+                            14.5,
+                            0,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  Container(
+                    width: phonewidth * 0.85,
+                    height: 450,
+                    decoration: BoxDecoration(
+                      color: Appcolors.white,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        return SingleChildScrollView(
+                          reverse: true,
+                          padding: EdgeInsets.only(
+                            bottom:
+                                MediaQuery.of(context).viewInsets.bottom * 0.5,
+                          ),
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(
+                              minHeight: constraints.maxHeight,
+                            ),
+                            child: SignupTextfields(
+                              toggleLoading: toggleLoading,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 // LayoutBuilder(
 //                     builder: (context, constraints) {
 //                       return SingleChildScrollView(
@@ -355,7 +384,7 @@ class _SignupTextfieldsState extends State<SignupTextfields> {
 
               Padding(
                 padding: EdgeInsets.all(
-                  phonewidth > 400 ? phonewidth * 00.025 : phonewidth * 0.005,
+                  phonewidth > 400 ? phonewidth * 00.015 : phonewidth * 0.003,
                 ),
                 child: ElevatedButton(
                   onPressed: () async {

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:mobile_geofencing_app/core/Decoration/Colors.dart';
 
 class Lato extends StatelessWidget {
   final String text;
@@ -8,7 +7,7 @@ class Lato extends StatelessWidget {
   final double size;
   final double letterSpacing;
 
-  Lato(this.text, this.color, this.size, this.letterSpacing, {super.key});
+  const Lato(this.text, this.color, this.size, this.letterSpacing, {super.key});
   @override
   Widget build(BuildContext context) {
     return Text(
@@ -162,6 +161,91 @@ class Geologica extends StatelessWidget {
           color: color,
           fontSize: size,
           fontWeight: FontWeight.w400,
+        ),
+      ),
+    );
+  }
+}
+
+class Geologicabold extends StatelessWidget {
+  final String text;
+  final Color color;
+  final double size;
+  final double letterSpacing;
+  const Geologicabold(
+    this.text,
+    this.color,
+    this.size,
+    this.letterSpacing, {
+    super.key,
+  });
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      text,
+      style: GoogleFonts.geologica(
+        textStyle: TextStyle(
+          letterSpacing: letterSpacing,
+          color: color,
+          fontSize: size,
+          fontWeight: FontWeight.w900,
+          fontStyle: FontStyle.italic,
+        ),
+      ),
+    );
+  }
+}
+
+class Geologicaboldnotalic extends StatelessWidget {
+  final String text;
+  final Color color;
+  final double size;
+  final double letterSpacing;
+  const Geologicaboldnotalic(
+    this.text,
+    this.color,
+    this.size,
+    this.letterSpacing, {
+    super.key,
+  });
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      text,
+      style: GoogleFonts.geologica(
+        textStyle: TextStyle(
+          letterSpacing: letterSpacing,
+          color: color,
+          fontSize: size,
+          fontWeight: FontWeight.w900,
+        ),
+      ),
+    );
+  }
+}
+
+class Geologicaplain extends StatelessWidget {
+  final String text;
+  final Color color;
+  final double size;
+  final double letterSpacing;
+
+  const Geologicaplain(
+    this.text,
+    this.color,
+    this.size,
+    this.letterSpacing, {
+    super.key,
+  });
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      text,
+      style: GoogleFonts.geologica(
+        textStyle: TextStyle(
+          letterSpacing: letterSpacing,
+          color: color,
+          fontSize: size,
         ),
       ),
     );

@@ -16,6 +16,10 @@ class AppRoutes {
   // Add student info
   static const String addstudentinfo = '/addstudentinfo';
 
-  // Add car info
-  static const String addcarinfo = '/addcarinfo';
+  //Cars Info
+  static const String viewcars = '/viewcars';
+    static const String addcars = '/addcars';
+
+  static const String signedinpage = '/Signedinpage';
+  static const String authgate = '/authgate';
 }

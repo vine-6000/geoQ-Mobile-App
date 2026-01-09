@@ -59,7 +59,7 @@ Widget widgetsincenter(BuildContext context, int phWidth, int phHeight) {
 }
 
 Widget verifiedemailLogo(BuildContext context, int phWidth, int phHeight) {
-  return Container(
+  return SizedBox(
     width: 250,
     height: 250,
 

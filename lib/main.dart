@@ -21,14 +21,14 @@ void main() async {
   // Initialize Firebase
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
-  runApp(const MyApp());
+  // runApp(const MyApp());
 
-  // runApp(
-  //   DevicePreview(
-  //     enabled: !bool.fromEnvironment('dart.vm.product'),
-  //     builder: (context) => const MyApp(),
-  //   ),
-  // );
+  runApp(
+    DevicePreview(
+      enabled: !bool.fromEnvironment('dart.vm.product'),
+      builder: (context) => const MyApp(),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
@@ -47,7 +47,7 @@ class MyApp extends StatelessWidget {
       darkTheme: ThemeData.dark(),
 
       onGenerateRoute: RouteGenerator.generateRoute,
-      initialRoute: AppRoutes.oppening,
+      initialRoute: AppRoutes.authgate,
     );
   }
 }

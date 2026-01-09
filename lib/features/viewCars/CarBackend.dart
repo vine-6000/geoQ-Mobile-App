@@ -1,5 +1,26 @@
-import 'package:mobile_geofencing_app/database/database_dervice.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:mobile_geofencing_app/database/database_dervice.dart';
+
+Future<Map<String, dynamic>?> returnUserInfo() async {
+  User? user = FirebaseAuth.instance.currentUser;
+
+  if (user == null) {
+    return {"Current status": "No user"};
+  }
+  final snapshot = await DatabaseService().readData("Users/${user.uid}");
+
+  // Check if snapshot exists
+  if (snapshot != null && snapshot.value != null) {
+    // Convert to Map<String, dynamic>
+    Map<String, dynamic> userData = Map<String, dynamic>.from(
+      snapshot.value as Map,
+    );
+    //return the map to be read
+    return userData;
+  } else {
+    return null;
+  }
+}
 
 Future<String?> addCarInfo(
   String vehicleType,
@@ -10,11 +31,13 @@ Future<String?> addCarInfo(
 ) async {
   // Validate inputs first
   if (vehicleType.isEmpty ||
-      vehicleColor.isEmpty ||
       vehicleBrand.isEmpty ||
       vehicleModel.isEmpty ||
       vehiclePlatenumber.isEmpty) {
     return "Please fill up all the text fields";
+  }
+  if (vehicleColor == "none") {
+    return "Please pick a car color";
   }
 
   User? user = FirebaseAuth.instance.currentUser;
@@ -23,17 +46,18 @@ Future<String?> addCarInfo(
     return "User does not exist";
   }
 
-  final studentData = {
+  final Cardata = {
     'vehicleType': vehicleType,
     'vehicleColor': vehicleColor,
     'vehicleBrand': vehicleBrand,
     'vehicleModel': vehicleModel,
+    'Platenumber': vehiclePlatenumber,
     'AddedAt': getFormattedDate(),
   };
 
   bool success = await DatabaseService().writeData(
     "Users/${user.uid}/userCars/$vehiclePlatenumber",
-    studentData,
+    Cardata,
   );
 
   if (!success) {

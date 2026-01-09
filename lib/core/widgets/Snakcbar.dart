@@ -274,7 +274,7 @@ class _AnimatedToastState extends State<_AnimatedToast>
 
 // Demo screen showing all examples
 class SnackBarDemo extends StatelessWidget {
-  const SnackBarDemo({Key? key}) : super(key: key);
+  const SnackBarDemo({super.key});
 
   @override
   Widget build(BuildContext context) {

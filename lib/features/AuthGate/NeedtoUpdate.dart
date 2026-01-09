@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:mobile_geofencing_app/core/widgets/Snakcbar.dart';
+import 'package:mobile_geofencing_app/features/AuthGate/Opeenningpage.dart';
 
 class UpdateRequiredPage extends StatefulWidget {
   final String currentVersion;

@@ -10,4 +10,8 @@ class Appcolors {
 
   static Color white = const Color.fromARGB(255, 255, 255, 255);
   static Color black = const Color.fromARGB(255, 0, 0, 0);
+
+  static Color Grey_1 = Colors.grey.shade100;
+  static Color Grey_2 = Colors.grey.shade500;
+  static Color Grey_3 = Colors.grey.shade900;
 }

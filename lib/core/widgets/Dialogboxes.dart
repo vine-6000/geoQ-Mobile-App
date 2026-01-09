@@ -3,7 +3,7 @@ import 'package:awesome_dialog/awesome_dialog.dart';
 
 class CustDialogs {
   
-  static success(BuildContext context, {
+  static void success(BuildContext context, {
     required String title,
     required String message,
     VoidCallback? onOk,
@@ -20,7 +20,7 @@ class CustDialogs {
     );
   }
 
-  static warning(BuildContext context, {
+  static void warning(BuildContext context, {
     required String title,
     required String message,
     VoidCallback? onOk,
@@ -37,7 +37,7 @@ class CustDialogs {
     );
   }
 
-  static error(BuildContext context, {
+  static void error(BuildContext context, {
     required String title,
     required String message,
     VoidCallback? onOk,
@@ -55,7 +55,7 @@ class CustDialogs {
   }
 
   // Base Builder
-  static _buildDialog(
+  static void _buildDialog(
     BuildContext context, {
     required DialogType dialogType,
     required String title,

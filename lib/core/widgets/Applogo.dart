@@ -7,11 +7,11 @@ class Applogo extends StatelessWidget {
   final Color deccolor;
 
   const Applogo({
-    Key? key,
+    super.key,
     required this.width,
     required this.color,
     required this.deccolor,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -127,11 +127,11 @@ class NEWandImprovedApplogo extends StatelessWidget {
   final Color deccolor;
 
   const NEWandImprovedApplogo({
-    Key? key,
+    super.key,
     required this.width,
     required this.color,
     required this.deccolor,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

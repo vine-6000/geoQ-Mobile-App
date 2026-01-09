@@ -1,4 +1,3 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:mobile_geofencing_app/database/database_dervice.dart';
 
 Future<String?> checkAppVersion() async {
@@ -13,3 +12,5 @@ Future<String?> checkAppVersion() async {
     return null; // Return null if no data
   }
 }
+
+

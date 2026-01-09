@@ -3,8 +3,8 @@ import 'package:mobile_geofencing_app/features/authentication/Signuppage.dart';
 import '../routes/app_routes.dart';
 
 //starting routes
-import '../../features/Opeenningpage.dart';
-import '../../features/Getstarted.dart';
+import '../../features/AuthGate/Opeenningpage.dart';
+import '../../features/AuthGate/Getstarted.dart';
 
 // // Auth imports
 import '../../features/authentication/Loginpage.dart';
@@ -16,15 +16,15 @@ import '../../features/authentication/Userverified.dart';
 // Home import
 import '../../features/home/Homepage.dart';
 
-// AddstudentInfo
-import '../../features/addStudent/addStudentUI.dart';
+// carInfo
+import '../../features/viewCars/AddUserCars.dart';
+import '../../features/viewCars/EditUserCar.dart';
+import '../../features/viewCars/ViewuserCars.dart';
 
-// AddcarInfo
-import '../../features/addcar/addcarUI.dart';
-// // Timeline imports
-// import '../../features/Timeline(Dates)/Timeline.dart';
+//user already signed in
+import '../../features/AuthGate/SignedinUser.dart';
 
-// import '../../features/Timeline(Dates)/Memories3Layouts.dart';
+import 'package:mobile_geofencing_app/features/AuthGate/Authgate.dart';
 
 // // Service import
 // import '../../features/Service/Customerservice.dart';
@@ -80,13 +80,18 @@ class RouteGenerator {
       case AppRoutes.homepage:
         return MaterialPageRoute(builder: (_) => const Homepage());
 
-      // AddstudentInfo
-      case AppRoutes.addstudentinfo:
-        return MaterialPageRoute(builder: (_) => const Addstudentui());
-
-      // AddcarInfo
-      case AppRoutes.addcarinfo:
+      // CarsInfo
+      case AppRoutes.addcars:
         return MaterialPageRoute(builder: (_) => const Addcarui());
+
+      case AppRoutes.viewcars:
+        return MaterialPageRoute(builder: (_) => const ViewuserCars());
+
+      case AppRoutes.signedinpage:
+        return MaterialPageRoute(builder: (_) => const Signedinpage());
+
+      case AppRoutes.authgate:
+        return MaterialPageRoute(builder: (_) => const Authgate());
 
       default:
         return _errorRoute();
