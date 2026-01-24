@@ -18,8 +18,15 @@ class AppRoutes {
 
   //Cars Info
   static const String viewcars = '/viewcars';
-    static const String addcars = '/addcars';
+  static const String addcars = '/addcars';
+  static const String editCarUi = '/EditCarUi';
 
   static const String signedinpage = '/Signedinpage';
   static const String authgate = '/authgate';
+
+  static const String viewprofile = '/viewprofile';
+
+    static const String hpAndLocGate = '/HpAndLocGate';
+
+
 }

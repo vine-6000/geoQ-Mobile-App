@@ -11,7 +11,7 @@ import 'SignedinUser.dart';
 import 'package:mobile_geofencing_app/core/widgets/Loadingwidget.dart';
 import 'Nointernetconnection.dart';
 
-final String currentAppVersion = "0.5.0";
+final String currentAppVersion = "0.5.5";
 
 class Authgate extends StatefulWidget {
   const Authgate({super.key});
@@ -92,10 +92,9 @@ class _AuthgateState extends State<Authgate> {
     }
     final user = FirebaseAuth.instance.currentUser;
 
-    if (user != null) {
-      return Signedinpage();
+    if (user == null || !user.emailVerified) {
+      return Oppenningpage();
     }
-
-    return Oppenningpage();
+    return Signedinpage();
   }
 }

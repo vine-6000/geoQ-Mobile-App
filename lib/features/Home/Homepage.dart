@@ -5,10 +5,7 @@ import 'package:mobile_geofencing_app/core/routes/app_routes.dart';
 import 'package:mobile_geofencing_app/core/widgets/Snakcbar.dart';
 import 'package:mobile_geofencing_app/core/widgets/Loadingwidget.dart';
 import 'package:mobile_geofencing_app/core/widgets/geoqbottombar.dart';
-import 'package:mobile_geofencing_app/features/geofencing/SoftLockpage.dart';
 
-import 'package:permission_handler/permission_handler.dart';
-import 'package:mobile_geofencing_app/features/geofencing/geofenceSetup.dart';
 import 'package:mobile_geofencing_app/core/widgets/CustombottomnavBar.dart';
 
 import 'Homepagebackend.dart';
@@ -20,7 +17,7 @@ class Homepage extends StatefulWidget {
   State<Homepage> createState() => _HomepageState();
 }
 
-class _HomepageState extends State<Homepage> with WidgetsBindingObserver {
+class _HomepageState extends State<Homepage> {
   //App permission logic
   bool isLocationAlwaysGranted = false;
   bool geofenceInitialized = false;
@@ -35,65 +32,12 @@ class _HomepageState extends State<Homepage> with WidgetsBindingObserver {
   String? platenum;
   String currentactiveVehicle = "none";
   Map<dynamic, dynamic>? cars;
+
   @override
   void initState() {
     super.initState();
 
-    //waits for the UI to finish building before running
-    WidgetsBinding.instance.addObserver(this);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      sendReqPermission();
-      _loadUserData();
-    });
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    super.didChangeAppLifecycleState(state);
-
-    //!app is visible, in the foreground, and interactive.
-    //!When app is oppened back up
-    if (state == AppLifecycleState.resumed) {
-      // once kabalik ng user from Settings, Re-check permission.
-      _checkInitialPermission();
-    }
-  }
-
-  Future<void> _checkInitialPermission() async {
-    final status = await Permission.locationAlways.status;
-
-    if (status.isGranted) {
-      setState(() {
-        isLocationAlwaysGranted = true;
-      });
-      // Only initialize geofence now
-      if (!geofenceInitialized) {
-        geofenceInitialized = true;
-        await setupGeofencing();
-      }
-    }
-  }
-
-  Future<void> sendReqPermission() async {
-    PermissionStatus status = await Permission.location.request();
-
-    //if User didnot clicked Allow while using the app / Ask everytime
-    if (!status.isGranted) {
-      return;
-    }
-
-    PermissionStatus status_2 = await Permission.locationAlways.request();
-    if (status_2.isGranted) {
-      print("User clicked 'Allow location always'");
-    }
-
-    _checkInitialPermission();
-  }
-
-  @override
-  void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    super.dispose();
+    _loadUserData();
   }
 
   //Load user data
@@ -171,17 +115,17 @@ class _HomepageState extends State<Homepage> with WidgetsBindingObserver {
     return Scaffold(
       backgroundColor: Appcolors.lighterdefBGcolor,
       extendBody: true,
-      body: !isLocationAlwaysGranted
-          ? softLockScreen()
-          : isloading
+      body: isloading
           ? Loadingwidget()
           : Stack(
               children: [
                 geoQ1(),
-
-                learnMore(phonewidth, phoneheight, context),
-                welcomeuser(displayname, uniqueId, phoneheight),
-
+                LearnMore(phWidth: phonewidth, phHeight: phoneheight),
+                welcomeuser(
+                  username: displayname,
+                  userId: uniqueId,
+                  phoneheight: phoneheight,
+                ),
                 middleWidgets(
                   currentactiveVehicle: currentactiveVehicle,
                   platenumber: platenum,
@@ -192,105 +136,172 @@ class _HomepageState extends State<Homepage> with WidgetsBindingObserver {
                 ),
               ],
             ),
-      bottomNavigationBar: Custombottomnavbar(
-        phonewidth: phonewidth,
-        phoneheight: phoneheight,
-        onLeftPressed: () {
-          null;
-        },
-        onCenterPressed: () {
-          //Navigator
-        },
-        onRightPressed: () {},
-        onCentertcolor: Appcolors.white,
-        onLeftcolor: Appcolors.Grey_2,
-        onRighttcolor: Appcolors.white,
+      bottomNavigationBar: isloading
+          ? SizedBox.shrink()
+          : Custombottomnavbar(
+              phonewidth: phonewidth,
+              phoneheight: phoneheight,
+              onLeftPressed: () {
+                null;
+              },
+              onCenterPressed: () {
+                Navigator.pushNamed(context, AppRoutes.viewprofile);
+              },
+              onRightPressed: () {},
+              onCentertcolor: Appcolors.white,
+              onLeftcolor: Appcolors.Grey_2,
+              onRighttcolor: Appcolors.white,
+            ),
+    );
+  }
+}
+
+class welcomeuser extends StatelessWidget {
+  final String? username;
+  final String? userId;
+  final int phoneheight;
+  const welcomeuser({
+    required this.username,
+    required this.userId,
+    required this.phoneheight,
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(top: phoneheight * 0.07, left: 15),
+      child: Align(
+        alignment: Alignment.topLeft,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            CircleAvatar(
+              backgroundColor: Appcolors.defBGcolor,
+              radius: 24,
+              child: Icon(
+                Icons.house_outlined,
+                size: 30,
+                color: Appcolors.black,
+              ),
+            ),
+            SizedBox(width: 20),
+            Column(
+              mainAxisAlignment: MainAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                HammersmithOne("HOME", Appcolors.black, 35, 1),
+                Geologica("Welcome $username", Appcolors.black, 15, 0),
+                Geologica("UID: $userId", Appcolors.black, 15, 0),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
-Widget welcomeuser(String? Username, String? UserId, int phoneheight) {
-  return Padding(
-    padding: EdgeInsets.only(top: phoneheight * 0.07, left: 15),
-    child: Align(
-      alignment: Alignment.topLeft,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.start,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          CircleAvatar(
-            backgroundColor: Appcolors.defBGcolor,
-            radius: 24,
-            child: Icon(Icons.house_outlined, size: 30),
-          ),
-          SizedBox(width: 20),
-          Column(
-            mainAxisAlignment: MainAxisAlignment.start,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              HammersmithOne("HOME", Appcolors.black, 35, 1),
-              Geologica("Welcome $Username", Appcolors.black, 15, 0),
-              Geologica("UID: $UserId", Appcolors.black, 15, 0),
-            ],
-          ),
-        ],
-      ),
-    ),
-  );
-}
+class LearnMore extends StatelessWidget {
+  final int phWidth;
+  final int phHeight;
+  const LearnMore({required this.phWidth, required this.phHeight, super.key});
 
-Widget learnMore(int phWidth, int phHeight, BuildContext context) {
-  return Align(
-    alignment: Alignment.topRight,
-    child: Padding(
-      padding: EdgeInsets.only(top: phHeight * 0.20),
-      child: Container(
-        width: phWidth * 0.9,
-        height: 150,
-        decoration: BoxDecoration(
-          color: Appcolors.defBGcolor,
-          borderRadius: BorderRadius.only(
-            topLeft: Radius.circular(20),
-            bottomLeft: Radius.circular(20),
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.topRight,
+      child: Padding(
+        padding: EdgeInsets.only(top: phHeight * 0.20),
+        child: Container(
+          width: phWidth * 0.9,
+          height: 150,
+          decoration: BoxDecoration(
+            color: Appcolors.defBGcolor,
+            borderRadius: BorderRadius.only(
+              topLeft: Radius.circular(20),
+              bottomLeft: Radius.circular(20),
+            ),
           ),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(15.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              HammersmithOne("Learn More!", Appcolors.black, 30, 2),
-              Padding(
-                padding: const EdgeInsets.only(left: 3),
-                child: Geologica("How geoQ works ?", Appcolors.black, 15, 0),
-              ),
-              SizedBox(height: 8),
-              ElevatedButton(
-                onPressed: () {
-                  Navigator.pushNamed(context, "AppRoutes.addcarinfo");
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Appcolors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(
-                      30,
-                    ), // bigger = more rounded
-                  ),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 3,
+          child: Padding(
+            padding: const EdgeInsets.all(15.0),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    HammersmithOne("Learn More!", Appcolors.black, 30, 2),
+                    Padding(
+                      padding: const EdgeInsets.only(left: 3),
+                      child: Geologica(
+                        "How geoQ works ?",
+                        Appcolors.black,
+                        15,
+                        0,
+                      ),
+                    ),
+                    SizedBox(height: 8),
+                    ElevatedButton(
+                      onPressed: () {
+                        Navigator.pushNamed(context, "AppRoutes.addcarinfo");
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Appcolors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(
+                            30,
+                          ), // bigger = more rounded
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: 3,
+                        ),
+                      ),
+                      child: Geologicabold(
+                        'Learn more',
+                        Appcolors.black,
+                        14,
+                        .5,
+                      ),
+                    ),
+                  ],
+                ),
+
+                Expanded(
+                  child: SizedBox(
+                    height:
+                        200, // Give it a fixed height so the Row knows the limits!
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Positioned(
+                          bottom:
+                              -phHeight *
+                              0.04, // Adjust these to get your "cut off" look
+                          right: -110,
+
+                          child: Image.asset(
+                            "assets/DesPngs/Cargovroom.png",
+                            width:
+                                phWidth *
+                                0.8, // Slightly wider than its container
+                            fit: BoxFit.contain,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-                child: Geologicabold('Learn more', Appcolors.black, 14, .5),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class middleWidgets extends StatefulWidget {
@@ -320,7 +331,7 @@ class _middleWidgetsState extends State<middleWidgets> {
 
   @override
   Widget build(BuildContext context) {
-    int phonewidth = MediaQuery.of(context).size.width.toInt();
+    //   int phonewidth = MediaQuery.of(context).size.width.toInt();
     int phoneheight = MediaQuery.of(context).size.height.toInt();
 
     return Padding(
@@ -383,27 +394,26 @@ class _middleWidgetsState extends State<middleWidgets> {
                         mainAxisAlignment: MainAxisAlignment.start,
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          Geologica("All Vehicles", Appcolors.black, 17, 0),
+                          Geologicabold("All Vehicles", Appcolors.black, 17, 0),
                           SizedBox(height: 20),
                           //! edit this to show the active car of user
                           Container(
                             width: 120,
                             height: 70,
-                            color: Colors.grey,
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
+                            color: Colors.transparent,
+                            child: Stack(
+                              clipBehavior: Clip.none,
                               children: [
-                                Lato(
-                                  "Platenum of CAV",
-                                  Appcolors.black,
-                                  16,
-                                  0,
-                                ),
-                                Lato(
-                                  "${widget.currentactiveVehicle}",
-                                  Appcolors.black,
-                                  16,
-                                  0,
+                                Positioned(
+                                  // Adjust these to get your "cut off" look
+                                  bottom: -40,
+                                  right: -30,
+                                  child: Image.asset(
+                                    "assets/DesPngs/SoloCar.png",
+                                    width:
+                                        200, // Slightly wider than its container
+                                    fit: BoxFit.contain,
+                                  ),
                                 ),
                               ],
                             ),
@@ -500,6 +510,17 @@ class _DopdownmenuState extends State<Dopdownmenu> {
             ),
           )
         : DropdownMenu(
+            trailingIcon: Icon(
+              Icons.arrow_drop_down,
+              color: Appcolors.black,
+              size: 26,
+            ),
+            selectedTrailingIcon: Icon(
+              Icons.arrow_left,
+              color: Appcolors.black,
+              size: 26,
+            ),
+            textStyle: TextStyle(color: Appcolors.black),
             initialSelection: widget.currentactiveVehicle,
             label: (userselectedcar == null || userselectedcar == "none")
                 ? Text("Select your car")
@@ -535,7 +556,7 @@ class _DopdownmenuState extends State<Dopdownmenu> {
               // Create the string e.g. "Toyota: Corolla"
 
               String displayLabel =
-                  "${carData['vehicleType']}: ${carData['vehicleModel']}";
+                  "${carData['vehicleBrand']}: ${carData['vehicleModel']}";
 
               return DropdownMenuEntry<String>(
                 value: entry.key.toString(), // The ID of the car

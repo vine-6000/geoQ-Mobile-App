@@ -26,8 +26,11 @@ import '../../features/AuthGate/SignedinUser.dart';
 
 import 'package:mobile_geofencing_app/features/AuthGate/Authgate.dart';
 
-// // Service import
-// import '../../features/Service/Customerservice.dart';
+//User profile viewing
+import '../../features/Userprofile/Viewuserprofile.dart';
+
+//Homepage and location gate
+import '../../features/HP_and_Loc_Gate.dart';
 
 // // MembersList imports
 // import '../../features/MembersList/AppandNavbar.dart';
@@ -87,11 +90,23 @@ class RouteGenerator {
       case AppRoutes.viewcars:
         return MaterialPageRoute(builder: (_) => const ViewuserCars());
 
+      case AppRoutes.editCarUi:
+        return MaterialPageRoute(
+          builder: (_) => const EditCarUi(),
+          settings: settings,
+        );
+
       case AppRoutes.signedinpage:
         return MaterialPageRoute(builder: (_) => const Signedinpage());
 
       case AppRoutes.authgate:
         return MaterialPageRoute(builder: (_) => const Authgate());
+
+      case AppRoutes.viewprofile:
+        return MaterialPageRoute(builder: (_) => const Userprofile());
+
+      case AppRoutes.hpAndLocGate:
+        return MaterialPageRoute(builder: (_) => const HpAndLocGate());
 
       default:
         return _errorRoute();

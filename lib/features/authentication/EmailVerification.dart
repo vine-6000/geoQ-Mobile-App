@@ -7,6 +7,7 @@ import 'package:mobile_geofencing_app/core/routes/app_routes.dart';
 import 'package:mobile_geofencing_app/core/widgets/Applogo.dart';
 import 'package:mobile_geofencing_app/core/widgets/Snakcbar.dart';
 import 'package:mobile_geofencing_app/core/widgets/backbutton.dart';
+import 'package:mobile_geofencing_app/core/widgets/geoQbottombar.dart';
 import 'UserAuthBackEnd.dart';
 import 'dart:async';
 
@@ -76,15 +77,26 @@ class _VerrifyingemailState extends State<Verrifyingemail> {
       backgroundColor: Appcolors.defBGcolor,
       body: Stack(
         children: [
-          topBanner(context, phonewidth, phoneheight),
+          topBanner(phWidth: phonewidth, phHeight: phoneheight),
           widgetsincenter(
-            context,
-            phonewidth,
-            phoneheight,
-            secondsLeft,
-            startTimer,
+            phWidth: phonewidth,
+            phHeight: phoneheight,
+            secondleft: secondsLeft,
+            startthetimer: startTimer,
           ),
 
+          Padding(
+            padding: EdgeInsets.only(bottom: phoneheight * 0.05),
+            child: Align(
+              alignment: Alignment.bottomCenter,
+              child: Image.asset(
+                "assets/DesPngs/3guysatcar.png",
+                width: phonewidth * 0.6,
+              ),
+            ),
+          ),
+
+          geoQ1(),
           backbutton(context, phoneheight),
         ],
       ),
@@ -92,63 +104,68 @@ class _VerrifyingemailState extends State<Verrifyingemail> {
   }
 }
 
-Widget widgetsincenter(
-  BuildContext context,
-  int phWidth,
-  int phHeight,
-  int secondleft,
-  VoidCallback startthetimer,
-) {
-  final User? user = FirebaseAuth.instance.currentUser;
+class widgetsincenter extends StatelessWidget {
+  final int phWidth;
+  final int phHeight;
+  final int secondleft;
+  final VoidCallback startthetimer;
 
-  return SizedBox.expand(
-    child: Padding(
-      padding: EdgeInsets.only(bottom: phHeight * 0.167),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.end,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          CircleAvatar(
-            radius: phWidth * 0.27,
-            backgroundColor: Appcolors.white,
-            child: Center(
-              child: Text("✉", style: TextStyle(fontSize: phWidth * 0.35)),
+  const widgetsincenter({
+    required this.phWidth,
+    required this.phHeight,
+    required this.secondleft,
+    required this.startthetimer,
+
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final User? user = FirebaseAuth.instance.currentUser;
+    return SizedBox.expand(
+      child: Padding(
+        padding: EdgeInsets.only(bottom: phHeight * 0.167),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.end,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            CircleAvatar(
+              radius: phWidth * 0.27,
+              backgroundColor: Appcolors.white,
+              child: Center(
+                child: Text("✉", style: TextStyle(fontSize: phWidth * 0.35)),
+              ),
             ),
-          ),
-          SizedBox(height: 10),
-          boldlato("Account Verification", Appcolors.black, 25, 0.1),
-          SizedBox(height: 5),
-          Lato(
-            "A verification link has been sent",
-            Appcolors.black,
-            16,
-            0.1,
-          ),
-          Lato("to ${user!.email}", Appcolors.black, 16, 0.1),
-          SizedBox(height: 15),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Lato("Please check your email's ", Appcolors.black, 13, 0.1),
-              boldlato("SPAM", Appcolors.black, 13, 0.1),
-              Lato(" inbox", Appcolors.black, 13, 0.1),
-            ],
-          ),
-          SizedBox(height: phHeight * 0.03),
-          Buttons(secondsleft: secondleft, startthetimer: startthetimer),
-          (secondleft > 0)
-              ? Lato(
-                  "Please wait before resending: $secondleft",
-                  Appcolors.black,
-                  13,
-                  0.1,
-                )
-              : Lato("", Appcolors.black, 13, 0.1),
-        ],
+            SizedBox(height: 10),
+            boldlato("Account Verification", Appcolors.black, 25, 0.1),
+            SizedBox(height: 5),
+            Lato("A verification link has been sent", Appcolors.black, 16, 0.1),
+            Lato("to ${user!.email}", Appcolors.black, 16, 0.1),
+            SizedBox(height: 15),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Lato("Please check your email's ", Appcolors.black, 13, 0.1),
+                boldlato("SPAM", Appcolors.black, 13, 0.1),
+                Lato(" inbox", Appcolors.black, 13, 0.1),
+              ],
+            ),
+            SizedBox(height: phHeight * 0.03),
+            Buttons(secondsleft: secondleft, startthetimer: startthetimer),
+            (secondleft > 0)
+                ? Lato(
+                    "Please wait before resending: $secondleft",
+                    Appcolors.black,
+                    13,
+                    0.1,
+                  )
+                : Lato("", Appcolors.black, 13, 0.1),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class Buttons extends StatefulWidget {
@@ -177,8 +194,8 @@ class _ButtonsState extends State<Buttons> {
             child: ElevatedButton(
               onPressed: () async {
                 User? user = FirebaseAuth.instance.currentUser;
-
                 await user!.reload();
+
                 if (!mounted) return;
                 if (user.emailVerified) {
                   showBeautifulSnackBar(
@@ -283,38 +300,53 @@ class _ButtonsState extends State<Buttons> {
   }
 }
 
-Widget topBanner(BuildContext context, int phWidth, int phHeight) {
-  return Container(
-    width: phWidth.toDouble(),
-    height: phHeight * 0.22,
-
-    decoration: BoxDecoration(
-      color: Appcolors.defButtonColor,
-      borderRadius: BorderRadius.only(
-        bottomRight: Radius.circular(10),
-        bottomLeft: Radius.circular(10),
-      ),
-    ),
-
-    child: Align(
-      alignment: Alignment.topLeft,
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(phHeight * 0.03, phHeight * 0.05, 0, 0),
-        child: NEWandImprovedApplogo(
-          width: 125,
-          color: Appcolors.white,
-          deccolor: Appcolors.white,
-        ),
-      ),
-    ),
-  );
-}
-
-class Verifiedemail extends StatelessWidget {
-  const Verifiedemail({super.key});
+class topBanner extends StatelessWidget {
+  final int phWidth;
+  final int phHeight;
+  const topBanner({required this.phWidth, required this.phHeight, super.key});
 
   @override
   Widget build(BuildContext context) {
-    return const Placeholder();
+    return Container(
+      width: phWidth.toDouble(),
+      height: phHeight * 0.22,
+
+      decoration: BoxDecoration(
+        color: Appcolors.defButtonColor,
+        borderRadius: BorderRadius.only(
+          bottomRight: Radius.circular(10),
+          bottomLeft: Radius.circular(10),
+        ),
+      ),
+
+      child: Stack(
+        children: [
+          Positioned(
+            right: 0,
+            bottom: 0,
+            child: Image.asset(
+              "assets/DesPngs/2girls.png",
+              width: phWidth * 0.6,
+            ),
+          ),
+          Align(
+            alignment: Alignment.topLeft,
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                phHeight * 0.03,
+                phHeight * 0.06,
+                0,
+                0,
+              ),
+              child: NEWandImprovedApplogo(
+                width: 125,
+                color: Appcolors.white,
+                deccolor: Appcolors.white,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

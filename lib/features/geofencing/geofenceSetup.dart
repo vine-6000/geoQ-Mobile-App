@@ -30,20 +30,52 @@ Future<void> geofenceTriggered(GeofenceCallbackParams params) async {
     final uid = user.uid;
     final db = DatabaseService();
 
+    // 1. Fetch user data
     Map<String, dynamic>? userDatabasedata = await getUserDatabaseData();
-    if (userDatabasedata == null) {
+    if (userDatabasedata == null) return;
+
+    // 2. Safely get the active vehicle key (e.g., "Nash_car 69")
+    final String? activeVehicleKey = userDatabasedata["activeVehicle"];
+    final Map<Object?, Object?>? rawCars =
+        userDatabasedata["userCars"] as Map<Object?, Object?>?;
+    final Map<String, dynamic>? allusercars = rawCars != null
+        ? Map<String, dynamic>.from(rawCars)
+        : null;
+
+    if (activeVehicleKey == null ||
+        allusercars == null ||
+        allusercars[activeVehicleKey] == null) {
+      debugPrint('⚠️ Active vehicle or car list missing');
       return;
     }
+
+    // 3. Extract the car map
+    final String? activeKey = userDatabasedata["activeVehicle"]?.toString();
+    if (activeKey == null || allusercars[activeKey] == null) return;
+
+    final Map<String, dynamic> currentactivecar = Map<String, dynamic>.from(
+      allusercars[activeKey],
+    );
+
+    final Map<String, dynamic> carDataToWrite = {
+      "vehicleType": currentactivecar["vehicleType"],
+      "vehicleColor": currentactivecar["vehicleColor"],
+      "vehicleBrand": currentactivecar["vehicleBrand"],
+      "vehicleModel": currentactivecar["vehicleModel"],
+      "Platenumber": currentactivecar["Platenumber"], // Correct key
+    };
 
     // 4. Perform your write
     switch (params.event) {
       case GeofenceEvent.enter:
         // State 1: Just arrived at the perimeter
         await db.writeData("GeofenceList/$uid", {
-          "name": user.displayName,
-          "unique-Id": userDatabasedata["uniqueId"] ?? "No data",
+          "Name": user.displayName,
+          "uniqueId": userDatabasedata["uniqueId"] ?? "No data",
           "enetredAt": getFormattedDate(),
           "status": "Arrived",
+          "activecar": carDataToWrite,
+          // activeVehicleKey: carDataToWrite,
         });
         debugPrint('🟢 User entered perimeter');
         break;
@@ -52,9 +84,11 @@ Future<void> geofenceTriggered(GeofenceCallbackParams params) async {
         // State 2: Has been inside for 5 minutes (The "Parked" state)
         await db.writeData("GeofenceList/$uid", {
           "Name": user.displayName,
-          "unique-Id": userDatabasedata["uniqueId"] ?? "No data",
+          "uniqueId": userDatabasedata["uniqueId"] ?? "No data",
           "parkingAt": getFormattedDate(),
           "status": "Parked",
+          "activecar": carDataToWrite,
+          // activeVehicleKey: carDataToWrite,
         });
         debugPrint('🟡 User parked (Dwelled 5 mins)');
         break;
@@ -63,9 +97,11 @@ Future<void> geofenceTriggered(GeofenceCallbackParams params) async {
         // State 3: Has left the perimeter
         await db.writeData("GeofenceList/$uid", {
           "Name": user.displayName,
-          "unique-Id": userDatabasedata["uniqueId"] ?? "No data",
+          "uniqueId": userDatabasedata["uniqueId"] ?? "No data",
           "Leftat": getFormattedDate(),
           "status": "Left",
+          "activecar": carDataToWrite,
+          // activeVehicleKey: carDataToWrite,
         });
         debugPrint('🔴 User exited');
         break;

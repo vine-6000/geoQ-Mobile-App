@@ -34,6 +34,20 @@ class _LoginpageState extends State<Loginpage> {
 
       body: Stack(
         children: [
+          Positioned(
+            bottom: 50,
+            left: phonewidth / 4,
+            width: phonewidth * 0.5,
+            child: Image.asset("assets/DesPngs/Cargovroom.png"),
+          ),
+
+          Positioned(
+            top: 5,
+            left: -20,
+            width: phonewidth * 0.5,
+            child: Image.asset("assets/DesPngs/2people.png"),
+          ),
+
           LoginPanel(context, setState, isSeen, isloading, toggleLoading),
           backbutton(context, phoneheight),
           geoQ1(),
@@ -180,13 +194,14 @@ class _LoginpanelWidgetsState extends State<LoginpanelWidgets> {
                 SizedBox(height: phonewidth * 0.01),
 
                 TextField(
+                  style: TextStyle(color: Appcolors.black),
                   controller: emailcontroller,
                   textAlignVertical: TextAlignVertical.center,
-                  cursorColor: Appcolors.white,
+                  cursorColor: Appcolors.defBGcolor,
 
                   decoration: InputDecoration(
                     filled: true,
-                    fillColor: Appcolors.defTextfieldBGcolor,
+                    fillColor: Color.fromARGB(255, 242, 255, 252),
                     isDense: true,
 
                     contentPadding: EdgeInsets.symmetric(
@@ -207,14 +222,15 @@ class _LoginpanelWidgetsState extends State<LoginpanelWidgets> {
                 Poppinstyle("Password:", Appcolors.white, 14, 0),
                 SizedBox(height: phonewidth * 0.01),
                 TextField(
+                  style: TextStyle(color: Appcolors.black),
                   controller: passwordcontroller,
                   obscureText: cnabeseen,
                   textAlignVertical: TextAlignVertical.center,
-                  cursorColor: Appcolors.white,
+                  cursorColor: Appcolors.defBGcolor,
 
                   decoration: InputDecoration(
                     filled: true,
-                    fillColor: Appcolors.defTextfieldBGcolor,
+                    fillColor: Color.fromARGB(255, 242, 255, 252),
                     isDense: true,
 
                     contentPadding: EdgeInsets.symmetric(
@@ -260,11 +276,11 @@ class _LoginpanelWidgetsState extends State<LoginpanelWidgets> {
                             type: SnackBarType.error,
                           );
                           if (message ==
-                              "Account exists but is not verified! Redi") {
+                              "Account exists but is not verified! Redirecting to verification page") {
                             wantToVerify(context);
                           }
                         } else {
-                          Navigator.pushNamed(context, AppRoutes.homepage);
+                          Navigator.pushNamed(context, AppRoutes.hpAndLocGate);
                           showBeautifulSnackBar(
                             context,
                             message: "Log in succesful!",
@@ -276,7 +292,7 @@ class _LoginpanelWidgetsState extends State<LoginpanelWidgets> {
                       }
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Appcolors.defTextfieldBGcolor,
+                      backgroundColor: Color.fromARGB(255, 242, 255, 252),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(
                           30,

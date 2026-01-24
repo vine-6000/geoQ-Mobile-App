@@ -2,14 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:mobile_geofencing_app/core/Decoration/Colors.dart';
 import 'package:mobile_geofencing_app/core/Decoration/Textstyles.dart';
 import 'package:mobile_geofencing_app/core/routes/app_routes.dart';
-import 'package:mobile_geofencing_app/core/widgets/CustombottomnavBar.dart';
 import 'package:mobile_geofencing_app/core/widgets/Loadingwidget.dart';
 import 'package:mobile_geofencing_app/core/widgets/Refreshbutton.dart';
+import 'package:mobile_geofencing_app/core/widgets/Snakcbar.dart';
 import 'package:mobile_geofencing_app/core/widgets/backbutton.dart';
-
+import 'package:awesome_dialog/awesome_dialog.dart';
 import 'CarBackend.dart';
+import 'dart:math' as math;
 
-import 'package:mobile_geofencing_app/features/Home/Homepage.dart';
 class ViewuserCars extends StatefulWidget {
   const ViewuserCars({super.key});
 
@@ -44,13 +44,15 @@ class _ViewuserCarsState extends State<ViewuserCars> {
       });
       return "User data is null";
     }
-    username = userdata["displayName"];
+    // only get the first name
+    String fullName = userdata["displayName"];
+    username = fullName.split(' ').first;
 
     //assign the usercarsdata to the variable cars
 
     if (userdata['userCars'] == null) {
       debugPrint("User cars is null");
-       setState(() {
+      setState(() {
         isloading = false;
       });
       return "User cars is null";
@@ -77,7 +79,7 @@ class _ViewuserCarsState extends State<ViewuserCars> {
 
       body: Stack(
         children: [
-          backbutton(context, phoneheight, ),
+          Viewvehiclesbackbutton(phoneheight: phoneheight),
 
           amountCarsToGenerate != 0
               ? ListofCars(
@@ -195,7 +197,12 @@ class _RegisterfirstcarbuttonState extends State<Registerfirstcarbutton>
             ),
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
           ),
-          child: Geologicaplain('+ Register first car', Appcolors.black, 18, .5),
+          child: Geologicaplain(
+            '+ Register first car',
+            Appcolors.black,
+            18,
+            .5,
+          ),
         );
       },
     );
@@ -216,7 +223,7 @@ class VehicleBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.only(top: phoneheight * 0.1),
+      padding: EdgeInsets.only(top: phoneheight * 0.07),
       child: Container(
         height: 93,
         width: phonewidth * 0.8,
@@ -229,17 +236,46 @@ class VehicleBanner extends StatelessWidget {
         ),
         child: Padding(
           padding: const EdgeInsets.only(left: 20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.center,
-            mainAxisSize: MainAxisSize.min,
+          child: Row(
             children: [
-              HammersmithOne("Vehicles", Appcolors.defButtonColor, 40, 0),
-              Geologica(
-                "All of $username's Vehicles",
-                Appcolors.black,
-                16.5,
-                0,
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  HammersmithOne("Vehicles", Appcolors.defButtonColor, 40, 0),
+                  Geologica(
+                    "All of $username's Vehicles",
+                    Appcolors.black,
+                    16.5,
+                    0,
+                  ),
+                ],
+              ),
+              Expanded(
+                child: SizedBox(
+                  height:
+                      120, // Give it a fixed height so the Row knows the limits!
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Positioned(
+                        top:
+                            -phoneheight *
+                            0.32, // Adjust these to get your "cut off" look
+                        right: -170,
+
+                        child: Image.asset(
+                          "assets/DesPngs/SoloCar.png",
+                          width:
+                              phonewidth *
+                              1, // Slightly wider than its container
+                          fit: BoxFit.contain,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ],
           ),
@@ -284,12 +320,16 @@ class _ListofCarsState extends State<ListofCars> {
             Map<dynamic, dynamic> cardatavalue =
                 widget.cars.values.elementAt(index) as Map<dynamic, dynamic>;
 
+            // Generates a number between 1 and 3
+            int randomNumber = math.Random().nextInt(3) + 1;
+
             // Builds the widget for each visible item
             return Car(
+              carLogodisplay: randomNumber,
               cartype: cardatavalue["vehicleType"] ?? "Unknown",
               carcolor: cardatavalue["vehicleColor"] ?? "Unknown",
               carmodel: cardatavalue["vehicleModel"] ?? "Unknown",
-              platenumber: cardatavalue["Platenumber"] ?? "No Plate",
+              platenumber: widget.cars.keys.elementAt(index).toString(),
             );
           },
         ),
@@ -324,13 +364,14 @@ class Car extends StatefulWidget {
   final String carcolor;
   final String carmodel;
   final String platenumber;
+  final int carLogodisplay;
 
   const Car({
     required this.cartype,
     required this.carcolor,
     required this.carmodel,
     required this.platenumber,
-
+    required this.carLogodisplay,
     super.key,
   });
 
@@ -359,9 +400,42 @@ class _CarState extends State<Car> {
           children: [
             Container(
               width: 100,
-              height: 90,
-              color: Appcolors.Grey_1,
-              child: Center(child: Text("user's Car")),
+              height: 120,
+              color: Colors.transparent,
+              child: Center(
+                child: Stack(
+                  children: [
+                    (widget.carLogodisplay == 1)
+                        ? Positioned(
+                            left: -70,
+                            bottom: 0,
+                            child: Image.asset(
+                              "assets/DesPngs/FrontfacingCar.png",
+                              width: 200,
+                            ),
+                          )
+                        : (widget.carLogodisplay == 2)
+                        ? Positioned(
+                            left: -50,
+                            bottom: 10,
+                            child: Image.asset(
+                              "assets/DesPngs/SideFacingCar.png",
+                              width: 150,
+                            ),
+                          )
+                        : (widget.carLogodisplay == 3)
+                        ? Positioned(
+                            left: -60,
+                            bottom: 10,
+                            child: Image.asset(
+                              "assets/DesPngs/TopSideFacingCar.png",
+                              width: 150,
+                            ),
+                          )
+                        : SizedBox.shrink(),
+                  ],
+                ),
+              ),
             ),
             SizedBox(width: 20),
             // expanded takes up exactly as much room as the text needs.
@@ -395,7 +469,14 @@ class _CarState extends State<Car> {
                   width: 70,
                   child: ElevatedButton(
                     onPressed: () {
-                      Navigator.pushNamed(context, "AppRoutes.viewcars");
+                      debugPrint(
+                        "Pressed car with plate num ${widget.platenumber}",
+                      );
+                      Navigator.pushNamed(
+                        context,
+                        AppRoutes.editCarUi,
+                        arguments: widget.platenumber,
+                      );
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Appcolors.white,
@@ -421,7 +502,7 @@ class _CarState extends State<Car> {
                   height: 30,
                   child: ElevatedButton(
                     onPressed: () {
-                      Navigator.pushNamed(context, "AppRoutes.viewcars");
+                      showDeleteDialog(context, widget.platenumber);
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Appcolors.white,
@@ -451,6 +532,49 @@ class _CarState extends State<Car> {
       ),
     );
   }
+}
+
+void showDeleteDialog(BuildContext context, String platenumber) {
+  AwesomeDialog(
+    context: context,
+    dialogType: DialogType.infoReverse, // Orange warning icon
+    animType: AnimType.bottomSlide, // Slides up from bottom
+    headerAnimationLoop: false,
+
+    barrierColor: Colors.black54,
+    title: 'Are you sure?',
+    desc:
+        "Clicking yes will permanently delete this car's information ($platenumber).",
+
+    // Customize the "Cancel" button
+    btnCancelOnPress: () {
+      debugPrint("Delete cancelled");
+    },
+    btnCancelText: "No, keep it",
+
+    // Customize the "Confirm" button
+    btnOkOnPress: () async {
+      // 1. Call your delete function
+      String? errmessage = await deleteusercar(platenumber);
+      if (errmessage != null) {
+        showBeautifulSnackBar(
+          context,
+          message: errmessage,
+          type: SnackBarType.error,
+        );
+      } else {
+        showBeautifulSnackBar(
+          context,
+          message: "Succesfully deleted user data",
+          type: SnackBarType.success,
+        );
+      }
+
+      debugPrint("Car deleted successfully");
+    },
+    btnOkText: "Yes, delete it",
+    btnOkColor: Colors.red, // Makes the "Yes" button red for danger
+  ).show();
 }
 
 // class PanelTexts extends StatefulWidget {

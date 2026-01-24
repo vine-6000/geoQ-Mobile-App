@@ -57,13 +57,8 @@ class _SignedinpageState extends State<Signedinpage> {
         child: Stack(
           alignment: Alignment.center,
           children: [
-            NEWandImprovedApplogo(
-              width: 110.0,
-              color: Appcolors.defButtonColor,
-              deccolor: Appcolors.defButtonColor,
-            ),
             geoQ2(phonewidth: phonewidth, phoneheight: phoneheight),
-            Arrowbutton(phoneheight: phoneheight),
+            MidWidgets(phoneheight: phoneheight),
             Padding(
               padding: EdgeInsets.only(
                 bottom: MediaQuery.of(context).size.height * 0.2,
@@ -90,19 +85,26 @@ class _SignedinpageState extends State<Signedinpage> {
   }
 }
 
-class Arrowbutton extends StatelessWidget {
+class MidWidgets extends StatelessWidget {
   final int phoneheight;
   final int? phonewidth;
-  const Arrowbutton({required this.phoneheight, this.phonewidth, super.key});
+  const MidWidgets({required this.phoneheight, this.phonewidth, super.key});
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.only(bottom: phoneheight * 0.3),
+      padding: EdgeInsets.only(bottom: phoneheight * 0.17),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.end,
 
         children: [
+          NEWandImprovedApplogo(
+            width: 110.0,
+            color: Appcolors.defButtonColor,
+            deccolor: Appcolors.defButtonColor,
+          ),
+
+          Image.asset("assets/DesPngs/2Cars.png", width: 220),
           Geologicaplain("Queue with ease", Appcolors.black, 20, 0),
           Container(
             width: 80,
@@ -111,9 +113,13 @@ class Arrowbutton extends StatelessWidget {
             decoration: BoxDecoration(shape: BoxShape.circle),
             child: Center(
               child: IconButton(
-                onPressed: ()  async{
-                // await FirebaseAuth.instance.currentUser?.delete();
-                  Navigator.pushNamed(context, AppRoutes.homepage);
+                onPressed: () async {
+                  // await FirebaseAuth.instance.currentUser?.delete();
+                  Navigator.pushNamedAndRemoveUntil(
+                    context,
+                    AppRoutes.hpAndLocGate,
+                    (Route<dynamic> route) => false,
+                  );
                 },
                 icon: Icon(
                   Icons.arrow_circle_right,

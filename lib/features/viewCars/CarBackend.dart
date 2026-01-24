@@ -83,3 +83,42 @@ String getFormattedDate() {
 
   return "$year-$month-$day $hourStr:$minute $period";
 }
+
+Future<Map<String, dynamic>?> getusercar(String platenum) async {
+  final User? user = FirebaseAuth.instance.currentUser;
+  if (user == null) {
+    return null;
+  }
+
+  final snapshot = await DatabaseService().readData(
+    "Users/${user.uid}/userCars/$platenum",
+  );
+
+  // Check if snapshot exists
+  if (snapshot != null && snapshot.value != null) {
+    // Convert to Map<String, dynamic>
+    Map<String, dynamic> userData = Map<String, dynamic>.from(
+      snapshot.value as Map,
+    );
+    //return the map to be read
+    return userData;
+  } else {
+    return null;
+  }
+}
+
+Future<String?> deleteusercar(String platenum) async {
+  final User? user = FirebaseAuth.instance.currentUser;
+  if (user == null) {
+    return "There is no user";
+  }
+
+  try {
+    await DatabaseService().deleteData("Users/${user.uid}/userCars/$platenum");
+  } catch (e) {
+    return "Something went wrong while trying to delete the car's data";
+  }
+  return null;
+
+  // Check if snapshot exists
+}

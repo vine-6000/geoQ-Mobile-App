@@ -212,8 +212,10 @@ class Geologicaboldnotalic extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       text,
+      maxLines: 1,
       style: GoogleFonts.geologica(
         textStyle: TextStyle(
+          
           letterSpacing: letterSpacing,
           color: color,
           fontSize: size,

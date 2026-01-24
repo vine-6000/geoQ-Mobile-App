@@ -219,55 +219,96 @@ class _SignupTextfieldsState extends State<SignupTextfields> {
         mainAxisAlignment: MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          boldlato("First Name", Appcolors.defButtonColor, 16, 0),
-          SizedBox(
-            width: phonewidth * 0.5,
-            child: TextField(
-              controller: firstNameController,
-              textAlignVertical: TextAlignVertical.center,
-              cursorColor: Appcolors.black,
+          Row(
+            children: [
+              Column(
+                mainAxisAlignment: MainAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  boldlato("First Name", Appcolors.defButtonColor, 16, 0),
+                  SizedBox(
+                    width: phonewidth * 0.44,
+                    child: TextField(
+                      style: TextStyle(color: Appcolors.black),
+                      controller: firstNameController,
+                      textAlignVertical: TextAlignVertical.center,
+                      cursorColor: Appcolors.black,
 
-              decoration: InputDecoration(
-                isDense: true,
+                      decoration: InputDecoration(
+                        isDense: true,
 
-                contentPadding: EdgeInsets.symmetric(
-                  vertical: 7,
-                  horizontal: 5,
-                ),
-                border: OutlineInputBorder(
-                  borderSide: BorderSide(color: Appcolors.defTextfieldBGcolor),
-                  borderRadius: BorderRadius.all(Radius.circular(4.0)),
+                        contentPadding: EdgeInsets.symmetric(
+                          vertical: 7,
+                          horizontal: 5,
+                        ),
+                        border: OutlineInputBorder(
+                          borderSide: BorderSide(
+                            color: Appcolors.defTextfieldBGcolor,
+                          ),
+                          borderRadius: BorderRadius.all(Radius.circular(4.0)),
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: phoneheight * 0.01),
+                  boldlato("Last Name", Appcolors.defButtonColor, 16, 0),
+                  SizedBox(
+                    width: phonewidth * 0.44,
+                    child: TextField(
+                      style: TextStyle(color: Appcolors.black),
+                      controller: lastNameController,
+                      textAlignVertical: TextAlignVertical.center,
+                      cursorColor: Appcolors.black,
+
+                      decoration: InputDecoration(
+                        isDense: true,
+
+                        contentPadding: EdgeInsets.symmetric(
+                          vertical: 7,
+                          horizontal: 5,
+                        ),
+                        border: OutlineInputBorder(
+                          borderSide: BorderSide(
+                            color: Appcolors.defTextfieldBGcolor,
+                          ),
+                          borderRadius: BorderRadius.all(Radius.circular(4.0)),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              Expanded(
+                child: SizedBox(
+                  height:
+                      120, // Give it a fixed height so the Row knows the limits!
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Positioned(
+                        top: -60, // Adjust these to get your "cut off" look
+                        right: -50,
+
+                        child: Image.asset(
+                          "assets/DesPngs/GuywithPhone.png",
+                          width:
+                              phonewidth *
+                              0.5, // Slightly wider than its container
+                          fit: BoxFit.contain,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
+            ],
           ),
-          SizedBox(height: phoneheight * 0.01),
-          boldlato("Last Name", Appcolors.defButtonColor, 16, 0),
-          SizedBox(
-            width: phonewidth * 0.5,
-            child: TextField(
-              controller: lastNameController,
-              textAlignVertical: TextAlignVertical.center,
-              cursorColor: Appcolors.black,
 
-              decoration: InputDecoration(
-                isDense: true,
-
-                contentPadding: EdgeInsets.symmetric(
-                  vertical: 7,
-                  horizontal: 5,
-                ),
-                border: OutlineInputBorder(
-                  borderSide: BorderSide(color: Appcolors.defTextfieldBGcolor),
-                  borderRadius: BorderRadius.all(Radius.circular(4.0)),
-                ),
-              ),
-            ),
-          ),
           SizedBox(height: phoneheight * 0.01),
           boldlato("Email", Appcolors.defButtonColor, 16, 0),
 
           TextField(
+            style: TextStyle(color: Appcolors.black),
             controller: emailController,
             textAlignVertical: TextAlignVertical.center,
             cursorColor: Appcolors.black,
@@ -285,6 +326,7 @@ class _SignupTextfieldsState extends State<SignupTextfields> {
           SizedBox(height: phoneheight * 0.01),
           boldlato("Password", Appcolors.defButtonColor, 16, 0),
           TextField(
+            style: TextStyle(color: Appcolors.black),
             controller: passwordController,
             textAlignVertical: TextAlignVertical.center,
             cursorColor: Appcolors.black,
@@ -323,6 +365,7 @@ class _SignupTextfieldsState extends State<SignupTextfields> {
           SizedBox(height: phoneheight * 0.01),
           boldlato("Confirm Password", Appcolors.defButtonColor, 16, 0),
           TextField(
+            style: TextStyle(color: Appcolors.black),
             controller: confirmPasswordController,
             textAlignVertical: TextAlignVertical.center,
             cursorColor: Appcolors.black,
@@ -370,10 +413,15 @@ class _SignupTextfieldsState extends State<SignupTextfields> {
                   mainAxisAlignment: MainAxisAlignment.start,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Lato("Some red text I cant read", Colors.red, 14, 0),
+                    Lato(
+                      "Terms Of Use and Privacy Policies",
+                      Colors.red,
+                      14,
+                      0,
+                    ),
                     SizedBox(height: phoneheight * 0.005),
                     Lato(
-                      "Some longer text that i cant read so I put this long sentence as a replacement for it :)",
+                      "By creating your account, you agree to the terms of use and privacy policies of geoQ",
                       Appcolors.defButtonColor,
                       12.5,
                       0,

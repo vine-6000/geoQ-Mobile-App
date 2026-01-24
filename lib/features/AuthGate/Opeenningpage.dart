@@ -6,8 +6,7 @@ import '../../core/Decoration/Colors.dart';
 import '../../core/widgets/Applogo.dart';
 import 'package:flutter/gestures.dart';
 import '../../core/routes/app_routes.dart';
-
-import 'package:firebase_auth/firebase_auth.dart';
+import 'dart:math' as math;
 
 class Oppenningpage extends StatefulWidget {
   const Oppenningpage({super.key});
@@ -19,19 +18,47 @@ class Oppenningpage extends StatefulWidget {
 class _OppenningpageState extends State<Oppenningpage> {
   @override
   Widget build(BuildContext context) {
+    double pheight = MediaQuery.of(context).size.height;
+    double pwidth = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: Appcolors.defBGcolor,
-      body: Center(
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            NEWandImprovedApplogo(
+      body: Stack(
+        children: [
+          Positioned(
+            bottom: -30,
+            left: -100,
+            child: Transform.rotate(
+              angle: math.pi / 7,
+              child: Image.asset(
+                'assets/DesPngs/Cargovroom.png',
+                width: pwidth * 1,
+                filterQuality: FilterQuality.high,
+              ),
+            ),
+          ),
+
+          Positioned(
+            top: pheight * 0.05,
+            left: -40,
+            child: Transform.rotate(
+              angle: 0,
+              child: Image.asset(
+                'assets/DesPngs/5andbike.png',
+                width: MediaQuery.of(context).size.width * 1.2,
+                filterQuality: FilterQuality.high,
+              ),
+            ),
+          ),
+          Center(
+            child: NEWandImprovedApplogo(
               width: 110.0,
               color: Appcolors.defButtonColor,
               deccolor: Appcolors.defButtonColor,
             ),
+          ),
 
-            Padding(
+          Center(
+            child: Padding(
               padding: EdgeInsets.only(
                 bottom: MediaQuery.of(context).size.height * 0.2,
               ),
@@ -46,8 +73,8 @@ class _OppenningpageState extends State<Oppenningpage> {
                 ],
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -129,9 +156,7 @@ class Termsofuse extends StatelessWidget {
             text: 'Terms Of Use and Privace Policies',
             style: TextStyle(color: Colors.black, fontWeight: FontWeight.w600),
             recognizer: TapGestureRecognizer()
-              ..onTap = () async{
-             
- 
+              ..onTap = () async {
                 Navigator.pushNamed(context, "");
               },
           ),

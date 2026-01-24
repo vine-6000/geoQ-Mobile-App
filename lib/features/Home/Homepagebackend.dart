@@ -15,11 +15,8 @@ Future<Map<String, dynamic>?> getUserDatabaseData() async {
   // Check if snapshot exists
   if (snapshot != null && snapshot.value != null) {
     // Convert to Map<String, dynamic>
-    Map<String, dynamic> userData = Map<String, dynamic>.from(
-      snapshot.value as Map,
-    );
-    //return the map to be read
-    return userData;
+    final rawData = snapshot.value as Map<Object?, Object?>;
+    return Map<String, dynamic>.from(rawData);
   } else {
     return null; // Return null if no data
   }
@@ -55,11 +52,10 @@ Future<String?> updateuserActivecar(String userActivecar) async {
   );
 
   if (success) {
-    debugPrint("Display name updated successfully!");
+    debugPrint("User Active car updated successfully!");
     return null;
   } else {
     debugPrint("Error: ${DatabaseService().errMessage}");
     return "Error: ${DatabaseService().errMessage}";
   }
- 
 }

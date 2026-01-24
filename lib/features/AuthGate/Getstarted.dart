@@ -7,6 +7,7 @@ import 'package:mobile_geofencing_app/core/widgets/Applogo.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mobile_geofencing_app/core/Decoration/Textstyles.dart';
 import 'package:mobile_geofencing_app/core/widgets/backbutton.dart';
+import 'dart:math' as math;
 
 class Getstarted extends StatelessWidget {
   const Getstarted({super.key});
@@ -19,6 +20,31 @@ class Getstarted extends StatelessWidget {
       backgroundColor: Appcolors.defBGcolor,
       body: Stack(
         children: [
+          Positioned(
+            bottom: -30,
+            left: -100,
+            child: Transform.rotate(
+              angle: math.pi / 7,
+              child: Image.asset(
+                'assets/DesPngs/Cargovroom.png',
+                width: phonewidth * 1,
+                filterQuality: FilterQuality.high,
+              ),
+            ),
+          ),
+
+          Positioned(
+            top: phoneheight * 0.05,
+            left: -40,
+            child: Transform.rotate(
+              angle: 0,
+              child: Image.asset(
+                'assets/DesPngs/5andbike.png',
+                width: MediaQuery.of(context).size.width * 1.2,
+                filterQuality: FilterQuality.high,
+              ),
+            ),
+          ),
           Center(
             child: NEWandImprovedApplogo(
               width: 110,

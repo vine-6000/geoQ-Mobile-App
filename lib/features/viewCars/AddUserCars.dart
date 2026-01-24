@@ -141,7 +141,7 @@ class _TextfieldsandTextsState extends State<TextfieldsandTexts> {
             14,
             0,
           ),
-          SizedBox(height: 16),
+          SizedBox(height: 12),
 
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -154,7 +154,10 @@ class _TextfieldsandTextsState extends State<TextfieldsandTexts> {
                   controller: vehicleTypecontroller,
                   textAlignVertical: TextAlignVertical.center,
                   cursorColor: Appcolors.black,
-
+                  style: TextStyle(
+                    color: Colors
+                        .black, // This changes the user's input text color
+                  ),
                   decoration: InputDecoration(
                     isDense: true,
                     filled: true,
@@ -182,7 +185,9 @@ class _TextfieldsandTextsState extends State<TextfieldsandTexts> {
               controller: vehicleBrandcontroller,
               textAlignVertical: TextAlignVertical.center,
               cursorColor: Appcolors.black,
-
+              style: TextStyle(
+                color: Colors.black, // This changes the user's input text color
+              ),
               decoration: InputDecoration(
                 isDense: true,
                 filled: true,
@@ -207,7 +212,9 @@ class _TextfieldsandTextsState extends State<TextfieldsandTexts> {
               controller: vehicleModelcontroller,
               textAlignVertical: TextAlignVertical.center,
               cursorColor: Appcolors.black,
-
+              style: TextStyle(
+                color: Colors.black, // This changes the user's input text color
+              ),
               decoration: InputDecoration(
                 isDense: true,
                 filled: true,
@@ -223,11 +230,11 @@ class _TextfieldsandTextsState extends State<TextfieldsandTexts> {
               ),
             ),
           ),
-          SizedBox(height: 15),
+          SizedBox(height: 10),
           HammersmithOne("Vehicle Color", Appcolors.white, 16, 0),
 
           Selectcardropdown(getvehiclecolor: getvehiclecolor),
-          SizedBox(height: 15),
+          SizedBox(height: 10),
           Container(
             width: 250,
             height: 75,
@@ -250,7 +257,10 @@ class _TextfieldsandTextsState extends State<TextfieldsandTexts> {
                       controller: vehiclePlatenumbercontroller,
                       textAlignVertical: TextAlignVertical.center,
                       cursorColor: Appcolors.black,
-
+                      style: TextStyle(
+                        color: Colors
+                            .black, // This changes the user's input text color
+                      ),
                       decoration: InputDecoration(
                         isDense: true,
                         filled: true,
@@ -271,7 +281,7 @@ class _TextfieldsandTextsState extends State<TextfieldsandTexts> {
               ),
             ),
           ),
-          SizedBox(height: 16),
+          SizedBox(height: 7),
           ElevatedButton(
             onPressed: () async {
               widget.toggleLoading(true);
@@ -345,8 +355,18 @@ class _SelectcardropdownState extends State<Selectcardropdown> {
           ? Lato("Select car color", Appcolors.black, 16, 0)
           : boldlato("", Appcolors.white, 18, 0),
       menuHeight: 200,
+      trailingIcon: Icon(
+        Icons.arrow_drop_down,
+        color: Appcolors.black,
+        size: 26,
+      ),
+      selectedTrailingIcon: Icon(
+        Icons.arrow_left,
+        color: Appcolors.black,
+        size: 26,
+      ),
       width: 200,
-
+      textStyle: TextStyle(color: Appcolors.black),
       menuStyle: MenuStyle(
         backgroundColor: WidgetStateProperty.all(Colors.white),
         elevation: WidgetStateProperty.all(10),
@@ -371,7 +391,7 @@ class _SelectcardropdownState extends State<Selectcardropdown> {
 
       dropdownMenuEntries: <DropdownMenuEntry<String>>[
         DropdownMenuEntry(
-          value: " White",
+          value: "White",
           //label is what is shown when user selects
           label: "⚪ White",
           //label wiget overrites the label
@@ -441,7 +461,7 @@ class VehicleBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.only(top: phoneheight * 0.1),
+      padding: EdgeInsets.only(top: phoneheight * 0.07),
       child: Container(
         height: 93,
         width: phonewidth * 0.8,
@@ -454,12 +474,35 @@ class VehicleBanner extends StatelessWidget {
         ),
         child: Padding(
           padding: const EdgeInsets.only(left: 20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.center,
-            mainAxisSize: MainAxisSize.min,
+          child: Row(
             children: [
               HammersmithOne("Vehicles", Appcolors.defButtonColor, 40, 0),
+
+              Expanded(
+                child: SizedBox(
+                  height:
+                      120, // Give it a fixed height so the Row knows the limits!
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Positioned(
+                        top:
+                            -phoneheight *
+                            0.32, // Adjust these to get your "cut off" look
+                        right: -170,
+
+                        child: Image.asset(
+                          "assets/DesPngs/SoloCar.png",
+                          width:
+                              phonewidth *
+                              1, // Slightly wider than its container
+                          fit: BoxFit.contain,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ],
           ),
         ),
