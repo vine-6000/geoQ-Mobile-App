@@ -1,12 +1,17 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:mobile_geofencing_app/core/Decoration/Colors.dart';
 import 'package:mobile_geofencing_app/core/Decoration/Textstyles.dart';
 import 'package:mobile_geofencing_app/core/routes/app_routes.dart';
 import 'package:mobile_geofencing_app/core/widgets/Loadingwidget.dart';
-import 'package:mobile_geofencing_app/core/widgets/Refreshbutton.dart';
+import 'package:mobile_geofencing_app/database/database_dervice.dart';
 import 'package:mobile_geofencing_app/core/widgets/Snakcbar.dart';
 import 'package:mobile_geofencing_app/core/widgets/backbutton.dart';
 import 'package:awesome_dialog/awesome_dialog.dart';
+import 'package:firebase_database/firebase_database.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:mobile_geofencing_app/core/widgets/refreshbutton.dart';
 import 'CarBackend.dart';
 import 'dart:math' as math;
 
@@ -20,53 +25,16 @@ class ViewuserCars extends StatefulWidget {
 class _ViewuserCarsState extends State<ViewuserCars> {
   String username = "no user";
   int amountCarsToGenerate = 0;
-  String Cars = "";
-  bool isloading = true;
   Map<dynamic, dynamic> cars = {};
+  late Stream<DataSnapshot?> _userStream;
 
   @override
   void initState() {
     super.initState();
-    getdata();
-  }
 
-  Future<String?> getdata() async {
-    Map<String, dynamic>? userdata = await returnUserInfo();
-    setState(() {
-      isloading = true;
-    });
-
-    if (userdata == null) {
-      debugPrint("User data is null");
-
-      setState(() {
-        isloading = false;
-      });
-      return "User data is null";
-    }
-    // only get the first name
-    String fullName = userdata["displayName"];
-    username = fullName.split(' ').first;
-
-    //assign the usercarsdata to the variable cars
-
-    if (userdata['userCars'] == null) {
-      debugPrint("User cars is null");
-      setState(() {
-        isloading = false;
-      });
-      return "User cars is null";
-    }
-    cars = userdata['userCars'] as Map<dynamic, dynamic>;
-    //check if the ammount is right
-    debugPrint(" the ammount of cars this user has is ${cars.length}");
-
-    amountCarsToGenerate = cars.length;
-    setState(() {
-      isloading = false;
-    });
-
-    return null;
+    _userStream = DatabaseService().streamData(
+      "Users/${FirebaseAuth.instance.currentUser!.uid}",
+    );
   }
 
   @override
@@ -77,41 +45,87 @@ class _ViewuserCarsState extends State<ViewuserCars> {
     return Scaffold(
       backgroundColor: Appcolors.lighterdefBGcolor,
 
-      body: Stack(
-        children: [
-          Viewvehiclesbackbutton(phoneheight: phoneheight),
+      body: StreamBuilder<DataSnapshot?>(
+        stream: _userStream, // Your stream here
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return Loadingwidget();
+          }
 
-          amountCarsToGenerate != 0
-              ? ListofCars(
-                  cars: cars,
+          if (snapshot.hasError) {
+            return Center(child: Text("Error: ${snapshot.error}"));
+          }
+
+          if (snapshot.hasData && snapshot.data!.value != null) {
+            final value = snapshot.data!.value;
+            if (value is! Map)
+              return Center(child: Text("Invalid data format"));
+
+            final myData = Map<String, dynamic>.from(value);
+
+            User? currentUser = FirebaseAuth.instance.currentUser;
+            String displayName =
+                (currentUser?.displayName != null &&
+                    currentUser!.displayName!.isNotEmpty)
+                ? currentUser.displayName!.split(' ').first
+                : "User";
+            print("EDITED USER NAME: $displayName");
+
+            // SAFE PARSING:
+            final carsData = myData['userCars'] != null
+                ? Map<dynamic, dynamic>.from(myData['userCars'])
+                : {};
+
+            int count = carsData.length;
+
+            if (count == 0) {
+              return Stack(
+                children: [
+                  Donthavecaryet(
+                    phonewidth: phonewidth,
+                    phoneheight: phoneheight,
+                  ),
+                  Positioned(
+                    bottom: phoneheight * 0.15,
+                    left: 30,
+                    child: Registerfirstcarbutton(),
+                  ),
+                  backbutton(context, phoneheight),
+                  VehicleBanner(
+                    phonewidth: phonewidth,
+                    phoneheight: phoneheight,
+                    username: displayName,
+                  ),
+                ],
+              );
+            }
+
+            return Stack(
+              children: [
+                ListofCars(
+                  cars: carsData, // Pass the safely parsed map
                   phonewidth: phonewidth,
                   phoneheight: phoneheight,
-                  amountCarsToGenerate: amountCarsToGenerate,
-                )
-              : Donthavecaryet(
-                  phonewidth: phonewidth,
-                  phoneheight: phoneheight,
+                  amountCarsToGenerate: count,
                 ),
-          VehicleBanner(
-            phonewidth: phonewidth,
-            phoneheight: phoneheight,
-            username: username,
-          ),
-          Refreshbutton(phoneheight: phoneheight, onRefresh: getdata),
-          amountCarsToGenerate != 0
-              ? Positioned(
+                Positioned(
                   bottom: phoneheight * 0.15,
                   left: 30,
                   child: Addcarbutton(),
-                )
-              : Positioned(
-                  bottom: phoneheight * 0.15,
-                  left: 30,
-                  child: Registerfirstcarbutton(),
                 ),
+                backbutton(context, phoneheight),
+                VehicleBanner(
+                  phonewidth: phonewidth,
+                  phoneheight: phoneheight,
+                  username: displayName,
+                ),
+              ],
+            );
+          }
 
-          isloading ? Loadingwidget() : SizedBox.shrink(),
-        ],
+          // If we reach here, snapshot.data!.value is null (User node doesn't exist at all)
+          return Center(child: Text("User profile not found in database."));
+        },
       ),
     );
   }
@@ -329,6 +343,7 @@ class _ListofCarsState extends State<ListofCars> {
               cartype: cardatavalue["vehicleType"] ?? "Unknown",
               carcolor: cardatavalue["vehicleColor"] ?? "Unknown",
               carmodel: cardatavalue["vehicleModel"] ?? "Unknown",
+              carbrand: cardatavalue["vehicleBrand"] ?? "Unknown",
               platenumber: widget.cars.keys.elementAt(index).toString(),
             );
           },
@@ -363,6 +378,7 @@ class Car extends StatefulWidget {
   final String cartype;
   final String carcolor;
   final String carmodel;
+  final String carbrand;
   final String platenumber;
   final int carLogodisplay;
 
@@ -370,6 +386,7 @@ class Car extends StatefulWidget {
     required this.cartype,
     required this.carcolor,
     required this.carmodel,
+    required this.carbrand,
     required this.platenumber,
     required this.carLogodisplay,
     super.key,
@@ -447,7 +464,12 @@ class _CarState extends State<Car> {
                   SizedBox(width: 5),
                   Geologicaplain(widget.carcolor, Appcolors.white, 18, 0),
                   SizedBox(width: 5),
-                  Geologicaplain(widget.carmodel, Appcolors.white, 18, 0),
+                  Geologicaplain(
+                    "${widget.carbrand}: ${widget.carmodel}",
+                    Appcolors.white,
+                    18,
+                    0,
+                  ),
                   SizedBox(height: 5),
                   Geologicaboldnotalic(
                     widget.platenumber,
@@ -576,24 +598,3 @@ void showDeleteDialog(BuildContext context, String platenumber) {
     btnOkColor: Colors.red, // Makes the "Yes" button red for danger
   ).show();
 }
-
-// class PanelTexts extends StatefulWidget {
-//   final String vehBrand;
-//   final String vehModel;
-//   final String veh
-//   const PanelTexts({
-    
-//     super.key});
-
-//   @override
-//   State<PanelTexts> createState() => _PanelTextsState();
-// }
-
-// class _PanelTextsState extends State<PanelTexts> {
-//   @override
-//   Widget build(BuildContext context) {
-//     return Column(
-
-//     );
-//   }
-// }

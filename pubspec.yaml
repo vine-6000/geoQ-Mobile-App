@@ -1,6 +1,6 @@
 name: mobile_geofencing_app
 description: "A new Flutter project."
-publish_to: 'none'
+publish_to: "none"
 version: 1.0.0+1
 
 environment:
@@ -18,6 +18,7 @@ dependencies:
   awesome_dialog: ^3.3.0
   native_geofence: ^1.2.0
   permission_handler: ^12.0.1
+  showcaseview: ^5.0.1
 
 dev_dependencies:
   flutter_test:
@@ -38,7 +39,7 @@ flutter_launcher_icons:
 flutter:
   uses-material-design: true
   assets:
-    #Logo 
+    #Logo
     - assets/applogo/GeoQLogo.png
     #DesignPns
     - assets/DesPngs/2Cars.png
@@ -55,3 +56,7 @@ flutter:
     - assets/DesPngs/SideFacingCar.png
     - assets/DesPngs/SoloCar.png
     - assets/DesPngs/TopSideFacingCar.png
+    - assets/DesPngs/Guy.png
+    - assets/DesPngs/Guysittingdown.png
+    - assets/DesPngs/noWifi.png
+    - assets/DesPngs/GirlWithPhone.png

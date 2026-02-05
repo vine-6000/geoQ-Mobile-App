@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mobile_geofencing_app/core/Decoration/Colors.dart';
 
 class NoInternetPage extends StatelessWidget {
   final Future<void> Function() checkWifandVer;
@@ -7,7 +8,7 @@ class NoInternetPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Appcolors.defBGcolor,
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(24.0),
@@ -19,10 +20,10 @@ class NoInternetPage extends StatelessWidget {
                 width: 120,
                 height: 120,
                 decoration: BoxDecoration(
-                  color: Colors.grey[100],
+                  color: Colors.black12,
                   shape: BoxShape.circle,
                 ),
-                child: Icon(Icons.wifi_off, size: 60, color: Colors.grey[400]),
+                child: Icon(Icons.wifi_off, size: 60, color: Appcolors.black),
               ),
 
               const SizedBox(height: 32),

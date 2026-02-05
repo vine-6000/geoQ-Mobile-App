@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'package:mobile_geofencing_app/features/authentication/Signuppage.dart';
 import '../routes/app_routes.dart';
 
@@ -26,13 +27,16 @@ import '../../features/AuthGate/SignedinUser.dart';
 
 import 'package:mobile_geofencing_app/features/AuthGate/Authgate.dart';
 
-//User profile viewing
-import '../../features/Userprofile/Viewuserprofile.dart';
-
 //Homepage and location gate
 import '../../features/HP_and_Loc_Gate.dart';
 
-// // MembersList imports
+//User profile editing
+import '../../features/Userprofile/EditUserProfile.dart';
+import '../../features/Userprofile/EditUserRole.dart';
+import '../../features/Userprofile/ChangePassAccountVerification.dart';
+import '../../features/Userprofile/ChangeEmailAccountVerification.dart';
+
+// Delete account
 // import '../../features/MembersList/AppandNavbar.dart';
 // import '../../features/MembersList/TeachersList.dart';
 // import '../../features/MembersList/StudentsList.dart';
@@ -102,11 +106,27 @@ class RouteGenerator {
       case AppRoutes.authgate:
         return MaterialPageRoute(builder: (_) => const Authgate());
 
-      case AppRoutes.viewprofile:
-        return MaterialPageRoute(builder: (_) => const Userprofile());
-
       case AppRoutes.hpAndLocGate:
         return MaterialPageRoute(builder: (_) => const HpAndLocGate());
+
+      //User Profile viewing
+
+      case AppRoutes.editprofile:
+        return MaterialPageRoute(builder: (_) => const Edituserprofile());
+
+      case AppRoutes.editrole:
+        return MaterialPageRoute(builder: (_) => const Edituserrole());
+
+      case AppRoutes.changepassaccountverification:
+        return MaterialPageRoute(
+          builder: (_) => const Changepassaccountverification(),
+        );
+
+      case AppRoutes.changeemailaccountverification:
+        return MaterialPageRoute(
+          builder: (_) => const Changeemailaccountverification(),
+        );
+
 
       default:
         return _errorRoute();

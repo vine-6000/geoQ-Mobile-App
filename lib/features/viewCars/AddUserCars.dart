@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import 'package:awesome_dialog/awesome_dialog.dart';
 import 'package:mobile_geofencing_app/core/Decoration/Colors.dart';
 import 'package:mobile_geofencing_app/core/Decoration/Textstyles.dart';
 import 'package:mobile_geofencing_app/core/widgets/HelloWelcomebanner.dart';
@@ -159,6 +159,8 @@ class _TextfieldsandTextsState extends State<TextfieldsandTexts> {
                         .black, // This changes the user's input text color
                   ),
                   decoration: InputDecoration(
+                    hintText: "Motor, Car, etc ",
+                    hintStyle: TextStyle(color: Appcolors.Grey_2),
                     isDense: true,
                     filled: true,
                     fillColor: Appcolors.white,
@@ -189,6 +191,8 @@ class _TextfieldsandTextsState extends State<TextfieldsandTexts> {
                 color: Colors.black, // This changes the user's input text color
               ),
               decoration: InputDecoration(
+                hintText: "Toyota, Ford, etc",
+                hintStyle: TextStyle(color: Appcolors.Grey_2),
                 isDense: true,
                 filled: true,
                 fillColor: Appcolors.white,
@@ -216,6 +220,8 @@ class _TextfieldsandTextsState extends State<TextfieldsandTexts> {
                 color: Colors.black, // This changes the user's input text color
               ),
               decoration: InputDecoration(
+                hintText: "Vios, Everest, etc",
+                hintStyle: TextStyle(color: Appcolors.Grey_2),
                 isDense: true,
                 filled: true,
                 fillColor: Appcolors.white,
@@ -317,6 +323,7 @@ class _TextfieldsandTextsState extends State<TextfieldsandTexts> {
                 vehicleBrandcontroller.clear();
                 vehicleModelcontroller.clear();
                 vehiclePlatenumbercontroller.clear();
+                Navigator.pop(context);
               }
               widget.toggleLoading(false);
             },
@@ -347,11 +354,20 @@ class Selectcardropdown extends StatefulWidget {
 }
 
 class _SelectcardropdownState extends State<Selectcardropdown> {
-  String userselectedcar = "null";
+  String userSelectedColor = "null";
+
+  String customcarcolor = "Custom";
+
+  void updatecustomcarcolor(String newcolor) {
+    setState(() {
+      customcarcolor = newcolor;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return DropdownMenu(
-      label: userselectedcar == "null"
+      label: userSelectedColor == "null"
           ? Lato("Select car color", Appcolors.black, 16, 0)
           : boldlato("", Appcolors.white, 18, 0),
       menuHeight: 200,
@@ -433,13 +449,31 @@ class _SelectcardropdownState extends State<Selectcardropdown> {
           label: "🟡 Yellow",
           labelWidget: Lato("🟡 Yellow", Appcolors.black, 15, 0),
         ),
+        DropdownMenuEntry(
+          value: customcarcolor,
+          label: "🌈 $customcarcolor",
+          labelWidget: Lato("🌈 $customcarcolor", Appcolors.black, 15, 0),
+        ),
       ],
       onSelected: (selected) {
-        if (selected != null) {
+        if (selected == customcarcolor) {
+          // 1. Open the dialog
+          DialogService.CustomColor(context, (String confirmedColor) {
+            // 2. This code ONLY runs AFTER the user hits "Confirm" in the dialog
+            setState(() {
+              //cahnages the Color being displayed outside the display
+              userSelectedColor = confirmedColor;
+              //changes the VALUE, Label inside the dropdown
+
+              customcarcolor = confirmedColor;
+            });
+            // 3. Send the actual typed color back to the main form
+            widget.getvehiclecolor(confirmedColor);
+          });
+        } else if (selected != null) {
           setState(() {
-            userselectedcar = selected;
-            widget.getvehiclecolor(userselectedcar);
-            print("selected $selected");
+            userSelectedColor = selected;
+            widget.getvehiclecolor(userSelectedColor);
           });
         }
       },
@@ -508,5 +542,74 @@ class VehicleBanner extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+class DialogService {
+  static void CustomColor(
+    BuildContext context,
+    void Function(String newcolor) updatecustomcarcolor,
+  ) {
+    final TextEditingController customCarColorController =
+        TextEditingController();
+    AwesomeDialog(
+      context: context,
+      dialogType: DialogType.noHeader,
+      animType: AnimType.bottomSlide,
+
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          children: [
+            Text(
+              'Enter Custom Color',
+              style: Theme.of(
+                context,
+              ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 10),
+            const Text(
+              'Enter your car\'s custom color below:',
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 20),
+            TextField(
+              controller: customCarColorController,
+
+              decoration: InputDecoration(
+                hintText: 'Enter Color',
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                // Lock icon
+              ),
+            ),
+          ],
+        ),
+      ),
+
+      btnCancelOnPress: () {}, // Simply closes the dialog
+      btnOkOnPress: () {
+        if (customCarColorController.text.isEmpty) {
+          showBeautifulSnackBar(
+            context,
+            message: "Color cannot Be empty",
+            type: SnackBarType.error,
+          );
+        } else {
+          showBeautifulSnackBar(
+            context,
+            message: "Success",
+            type: SnackBarType.success,
+          );
+          updatecustomcarcolor(customCarColorController.text.trim());
+        }
+      },
+      btnOkText: 'Confirm',
+      btnOkColor: Colors.greenAccent,
+      btnCancelText: 'Cancel',
+      btnCancelColor: Colors.redAccent,
+      // Customizing the header icon color for a "warning" feel
+    ).show();
   }
 }

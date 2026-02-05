@@ -175,23 +175,6 @@ class signuppanelWidgets extends StatelessWidget {
   }
 }
 
-// LayoutBuilder(
-//                     builder: (context, constraints) {
-//                       return SingleChildScrollView(
-//                         reverse: true,
-//                         padding: EdgeInsets.only(//!adjust the space below the tezt fields
-//                           bottom: MediaQuery.of(context).viewInsets.bottom,
-//                         ),
-//                         child: ConstrainedBox(
-//                           constraints: BoxConstraints(
-//                             minHeight: constraints.maxHeight,
-//                           ),
-//                           child: //!child of the container before
-//                         ),
-//                       );
-//                     },
-//                   ),
-
 class SignupTextfields extends StatefulWidget {
   final void Function(bool value) toggleLoading;
   const SignupTextfields({required this.toggleLoading, super.key});
@@ -281,19 +264,19 @@ class _SignupTextfieldsState extends State<SignupTextfields> {
               Expanded(
                 child: SizedBox(
                   height:
-                      120, // Give it a fixed height so the Row knows the limits!
+                      100, // Give it a fixed height so the Row knows the limits!
                   child: Stack(
                     clipBehavior: Clip.none,
                     children: [
                       Positioned(
-                        top: -60, // Adjust these to get your "cut off" look
-                        right: -50,
+                        top: -40, // Adjust these to get your "cut off" look
+                        right: -20,
 
                         child: Image.asset(
                           "assets/DesPngs/GuywithPhone.png",
                           width:
                               phonewidth *
-                              0.5, // Slightly wider than its container
+                              0.4, // Slightly wider than its container
                           fit: BoxFit.contain,
                         ),
                       ),

@@ -26,7 +26,14 @@ class AppRoutes {
 
   static const String viewprofile = '/viewprofile';
 
-    static const String hpAndLocGate = '/HpAndLocGate';
+  static const String hpAndLocGate = '/HpAndLocGate';
 
+  static const String editprofile = '/Editprofile';
+  static const String editrole = '/Editrole';
 
+  static const String changepassaccountverification =
+      '/passAccountVerification';
+
+  static const String changeemailaccountverification =
+      '/changeEmailAccountVerification';
 }

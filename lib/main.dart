@@ -11,6 +11,11 @@ import 'core/routes/route_generator.dart';
 void main() async {
   // 1. MUST be first! This sets up the communication bridge
   WidgetsFlutterBinding.ensureInitialized();
+  //lock the app to portrait mode
+  await SystemChrome.setPreferredOrientations([
+    DeviceOrientation.portraitUp,
+    DeviceOrientation.portraitDown,
+  ]);
 
   // 2. Now you can initialize plugins
   await NativeGeofenceManager.instance.initialize();

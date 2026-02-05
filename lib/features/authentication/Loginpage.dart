@@ -280,7 +280,11 @@ class _LoginpanelWidgetsState extends State<LoginpanelWidgets> {
                             wantToVerify(context);
                           }
                         } else {
-                          Navigator.pushNamed(context, AppRoutes.hpAndLocGate);
+                          Navigator.pushNamedAndRemoveUntil(
+                            context,
+                            AppRoutes.hpAndLocGate,
+                            (route) => false, // Remove ALL previous routes
+                          );
                           showBeautifulSnackBar(
                             context,
                             message: "Log in succesful!",

@@ -109,6 +109,32 @@ class DatabaseService {
     }
   }
 
+  // ===================== STREAM (REAL-TIME) =====================
+  Stream<DataSnapshot?> streamData(String path) {
+    errMessage = '';
+
+    final ref = _dbRef.child(path);
+
+    return ref.onValue
+        .map((event) {
+          return event.snapshot.exists ? event.snapshot : null;
+        })
+        .handleError((error) {
+          if (error is FirebaseException) {
+            switch (error.code) {
+              case 'permission-denied':
+                errMessage = 'Access denied to this data.';
+                break;
+              default:
+                errMessage = 'Real-time sync failed.';
+            }
+          } else {
+            errMessage = 'Something went wrong with the data stream.';
+          }
+        })
+        .asBroadcastStream();
+  }
+
   Future<bool> writeAnyData(String path, dynamic value) async {
     errMessage = '';
     try {

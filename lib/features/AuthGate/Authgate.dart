@@ -11,7 +11,7 @@ import 'SignedinUser.dart';
 import 'package:mobile_geofencing_app/core/widgets/Loadingwidget.dart';
 import 'Nointernetconnection.dart';
 
-final String currentAppVersion = "0.5.5";
+final String currentAppVersion = "0.6";
 
 class Authgate extends StatefulWidget {
   const Authgate({super.key});

@@ -194,8 +194,13 @@ class _ButtonsState extends State<Buttons> {
             child: ElevatedButton(
               onPressed: () async {
                 User? user = FirebaseAuth.instance.currentUser;
-                await user!.reload();
+                if (user == null) return;
+                await user.reload();
 
+                user = FirebaseAuth.instance.currentUser;
+                if (user == null) return;
+
+                
                 if (!mounted) return;
                 if (user.emailVerified) {
                   showBeautifulSnackBar(

@@ -153,7 +153,7 @@ class Termsofuse extends StatelessWidget {
       TextSpan(
         children: [
           TextSpan(
-            text: 'Terms Of Use and Privace Policies',
+            text: 'Terms Of Use and Privacy Policies',
             style: TextStyle(color: Colors.black, fontWeight: FontWeight.w600),
             recognizer: TapGestureRecognizer()
               ..onTap = () async {

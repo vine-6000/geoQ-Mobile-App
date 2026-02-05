@@ -329,7 +329,7 @@ class _TextfieldsandTextsState extends State<TextfieldsandTexts> {
           ),
           SizedBox(height: 10),
           Container(
-            width: 250,
+            width: 300,
             height: 75,
             decoration: BoxDecoration(
               color: Appcolors.white,

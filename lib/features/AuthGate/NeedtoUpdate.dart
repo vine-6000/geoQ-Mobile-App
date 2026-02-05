@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mobile_geofencing_app/core/Decoration/Colors.dart';
 import 'package:mobile_geofencing_app/core/widgets/Snakcbar.dart';
 import 'package:mobile_geofencing_app/features/AuthGate/Opeenningpage.dart';
 
@@ -30,7 +31,7 @@ class _UpdateRequiredPageState extends State<UpdateRequiredPage> {
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Colors.blue.shade50, Colors.white],
+              colors: [Colors.blue.shade50, Appcolors.defBGcolor],
             ),
           ),
           child: Column(
@@ -88,7 +89,7 @@ class _UpdateRequiredPageState extends State<UpdateRequiredPage> {
                     );
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.blueAccent,
+                    backgroundColor: Appcolors.defButtonColor,
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(15),

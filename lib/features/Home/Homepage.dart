@@ -1,3 +1,5 @@
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import 'package:mobile_geofencing_app/core/Decoration/Colors.dart';
 import 'package:mobile_geofencing_app/core/Decoration/Textstyles.dart';
@@ -7,6 +9,8 @@ import 'package:mobile_geofencing_app/core/widgets/Loadingwidget.dart';
 import 'package:mobile_geofencing_app/core/widgets/geoqbottombar.dart';
 
 import 'package:mobile_geofencing_app/core/widgets/CustombottomnavBar.dart';
+import 'package:mobile_geofencing_app/features/Userprofile/Viewuserprofile.dart';
+import 'package:mobile_geofencing_app/database/database_dervice.dart';
 
 import 'Homepagebackend.dart';
 
@@ -19,11 +23,11 @@ class Homepage extends StatefulWidget {
 
 class _HomepageState extends State<Homepage> {
   //App permission logic
+
   bool isLocationAlwaysGranted = false;
   bool geofenceInitialized = false;
 
-  bool isloading = true;
-
+  int currentpageindex = 1;
   Map<String, dynamic> userData = {};
   String? displayname;
   String? email;
@@ -33,58 +37,17 @@ class _HomepageState extends State<Homepage> {
   String currentactiveVehicle = "none";
   Map<dynamic, dynamic>? cars;
 
+  bool newuser = true;
+
+  late Stream<DataSnapshot?> _userStream;
+
   @override
   void initState() {
     super.initState();
-
-    _loadUserData();
-  }
-
-  //Load user data
-  Future<void> _loadUserData() async {
-    setState(() {
-      isloading = true;
-    });
-    Map<String, dynamic>? userAuthdata = await getUserAuthdata();
-    Map<String, dynamic>? userDatabasedata = await getUserDatabaseData();
-
-    if (!mounted) return;
-    setState(() {
-      if ((userAuthdata != null) && (userDatabasedata != null)) {
-        //assign the value of the 2 maps into a singular map
-
-        userData = {...userAuthdata, ...userDatabasedata};
-
-        displayname = userData["displayName"] ?? "N/A";
-        email = userData["email"] ?? "N/A";
-        role = userData['role'] ?? "N/A";
-        uniqueId = userData['uniqueId'] ?? "N/A";
-
-        currentactiveVehicle = userData['activeVehicle'] ?? 'none';
-        debugPrint("$displayname's cars");
-
-        // Safely check for cars, Always null check
-
-        if (userData['userCars'] == null) {
-          isloading = false;
-          debugPrint("THERE IS NO USER CARS");
-          return;
-        }
-
-        debugPrint("THERE ARE USER CARS PRESENT");
-
-        cars = userData['userCars'] as Map<dynamic, dynamic>;
-        debugPrint("$cars");
-        isloading = false;
-      } else {
-        setState(() => isloading = false);
-        showBeautifulSnackBar(
-          context,
-          message: "Something went wrong loading user the data",
-          type: SnackBarType.error,
-        );
-      }
-    });
+    // Initialize it ONCE here
+    _userStream = DatabaseService().streamData(
+      "Users/${FirebaseAuth.instance.currentUser!.uid}",
+    );
   }
 
   Future<void> onCarSelected(String userActivecar) async {
@@ -96,7 +59,7 @@ class _HomepageState extends State<Homepage> {
       showBeautifulSnackBar(
         context,
         message: "Something went wrong; $errmessage",
-        type: SnackBarType.success,
+        type: SnackBarType.error,
       );
       debugPrint(errmessage);
     } else {
@@ -112,46 +75,145 @@ class _HomepageState extends State<Homepage> {
   Widget build(BuildContext context) {
     int phonewidth = MediaQuery.of(context).size.width.toInt();
     int phoneheight = MediaQuery.of(context).size.height.toInt();
+
     return Scaffold(
+      resizeToAvoidBottomInset: false,
       backgroundColor: Appcolors.lighterdefBGcolor,
       extendBody: true,
-      body: isloading
-          ? Loadingwidget()
-          : Stack(
-              children: [
-                geoQ1(),
-                LearnMore(phWidth: phonewidth, phHeight: phoneheight),
-                welcomeuser(
-                  username: displayname,
-                  userId: uniqueId,
+      body: StreamBuilder<DataSnapshot?>(
+        stream: _userStream,
+        builder: (context, snapshot) {
+          // LADDER STEP 1: Check if we are still connecting
+          if (snapshot.connectionState == ConnectionState.waiting &&
+              !snapshot.hasData) {
+            return Loadingwidget();
+          }
+
+          // LADDER STEP 2: Check for errors
+          if (snapshot.hasError) {
+            return Geologicasemibold(
+              "Error: ${snapshot.error}",
+              Appcolors.defButtonColor,
+              17,
+              0,
+            );
+          }
+
+          // LADDER STEP 3: Check if the data exists
+          if (snapshot.hasData && snapshot.data != null) {
+            // NOW you can safely use your data
+            final value = snapshot.data!.value;
+            if (value is! Map) {
+              return Center(child: Text("Invalid user data"));
+            }
+
+            final myData = Map<String, dynamic>.from(value);
+
+            displayname = myData["displayName"] ?? "N/A";
+            email = myData["email"] ?? "N/A";
+            role = myData['role'] ?? "N/A";
+            uniqueId = myData['uniqueId'] ?? "N/A";
+
+            currentactiveVehicle = myData['activeVehicle'] ?? 'none';
+            cars = myData['userCars'] ?? null;
+            print("User Cars: $cars");
+            debugPrint("$displayname's cars");
+
+            return currentpageindex == 2
+                ? Userprofile(
+                    displayname: displayname,
+                    email: email,
+                    role: role,
+                    uniqueId: uniqueId,
+                  )
+                : Stack(
+                    children: [
+                      geoQ1(),
+                      LearnMore(phWidth: phonewidth, phHeight: phoneheight),
+                      welcomeuser(
+                        username: displayname,
+                        userId: uniqueId,
+                        phoneheight: phoneheight,
+                      ),
+                      middleWidgets(
+                        currentactiveVehicle: currentactiveVehicle,
+                        platenumber: platenum,
+                        displayname: displayname,
+                        uid: uniqueId,
+                        cars: cars,
+                        onCarSelected: onCarSelected,
+                      ),
+                    ],
+                  );
+          }
+
+          // LADDER STEP 4: Default/Empty state
+          return Center(
+            child: Geologicasemibold(
+              "No Data Found.",
+              Appcolors.defButtonColor,
+              17,
+              0,
+            ),
+          );
+        },
+      ),
+
+      // use stream builder to check if nav bas should disapear or appear
+      bottomNavigationBar: StreamBuilder<DataSnapshot?>(
+        stream: _userStream,
+        builder: (context, snapshot) {
+          // Hide nav bar while loading or no data
+          if (snapshot.connectionState == ConnectionState.waiting ||
+              !snapshot.hasData ||
+              snapshot.data?.value == null) {
+            return const SizedBox.shrink();
+          }
+
+          // Show nav bar once data is ready
+          return currentpageindex == 1
+              ? Custombottomnavbar(
+                  phonewidth: phonewidth,
                   phoneheight: phoneheight,
-                ),
-                middleWidgets(
-                  currentactiveVehicle: currentactiveVehicle,
-                  platenumber: platenum,
-                  displayname: displayname,
-                  uid: uniqueId,
-                  cars: cars,
-                  onCarSelected: onCarSelected,
-                ),
-              ],
-            ),
-      bottomNavigationBar: isloading
-          ? SizedBox.shrink()
-          : Custombottomnavbar(
-              phonewidth: phonewidth,
-              phoneheight: phoneheight,
-              onLeftPressed: () {
-                null;
-              },
-              onCenterPressed: () {
-                Navigator.pushNamed(context, AppRoutes.viewprofile);
-              },
-              onRightPressed: () {},
-              onCentertcolor: Appcolors.white,
-              onLeftcolor: Appcolors.Grey_2,
-              onRighttcolor: Appcolors.white,
-            ),
+                  onLeftPressed: () {},
+                  onCenterPressed: () {
+                    setState(() {
+                      currentpageindex = 2;
+                    });
+                  },
+                  onRightPressed: () {
+                    showBeautifulSnackBar(
+                      context,
+                      message: "This page is still underconstruction",
+                      type: SnackBarType.warning,
+                    );
+                  },
+                  onCentertcolor: Appcolors.white,
+                  onLeftcolor: Appcolors.Grey_2,
+                  onRighttcolor: Appcolors.white,
+                )
+              : Custombottomnavbar(
+                  phonewidth: phonewidth,
+                  phoneheight: phoneheight,
+                  onLeftPressed: () {
+                    setState(() {
+                      currentpageindex = 1;
+                    });
+                  },
+                  onCenterPressed: () {},
+                  onRightPressed: () {
+                    showBeautifulSnackBar(
+                      context,
+                      message: "This page is still underconstruction",
+                      type: SnackBarType.warning,
+                    );
+                  },
+                  onCentertcolor: Appcolors.Grey_2,
+                  onLeftcolor: Appcolors.white,
+                  onRighttcolor: Appcolors.white,
+                );
+        },
+      ),
     );
   }
 }
@@ -246,7 +308,12 @@ class LearnMore extends StatelessWidget {
                     SizedBox(height: 8),
                     ElevatedButton(
                       onPressed: () {
-                        Navigator.pushNamed(context, "AppRoutes.addcarinfo");
+                        showBeautifulSnackBar(
+                          context,
+                          message: "Start Tutorial",
+                          type: SnackBarType.info,
+                        );
+                        // Navigator.pushNamed(context, "AppRoutes.addcarinfo");
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Appcolors.white,
@@ -260,12 +327,7 @@ class LearnMore extends StatelessWidget {
                           vertical: 3,
                         ),
                       ),
-                      child: Geologicabold(
-                        'Learn more',
-                        Appcolors.black,
-                        14,
-                        .5,
-                      ),
+                      child: Geologicabold('Tutorial', Appcolors.black, 14, .5),
                     ),
                   ],
                 ),
@@ -332,6 +394,7 @@ class _middleWidgetsState extends State<middleWidgets> {
   @override
   Widget build(BuildContext context) {
     //   int phonewidth = MediaQuery.of(context).size.width.toInt();
+    int phonewidth = MediaQuery.of(context).size.width.toInt();
     int phoneheight = MediaQuery.of(context).size.height.toInt();
 
     return Padding(
@@ -345,32 +408,25 @@ class _middleWidgetsState extends State<middleWidgets> {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
-              Geologica("Which vehicle will you", Appcolors.black, 19, 0),
-              Geologica("be using today?", Appcolors.black, 19, 0),
-              Geologica("Select brand / model", Appcolors.black, 14, 0),
+              Geologica("Which vehicle will you", Appcolors.black, 17, 0),
+              Geologica("be using today?", Appcolors.black, 17, 0),
+              Geologica("Select brand / model", Appcolors.black, 13, 0),
               SizedBox(height: 10),
-              Container(
-                width: 190,
+              SizedBox(
+                width: 170,
                 height: 50,
-                decoration: BoxDecoration(
-                  color: Appcolors.white,
-                  borderRadius: BorderRadius.all(Radius.circular(20)),
-                ),
-                child: SizedBox(
-                  width: 180,
-                  height: 10,
-                  child: Dopdownmenu(
-                    currentactiveVehicle: widget.currentactiveVehicle,
-                    cars: widget.cars,
-                    onCarSelected: widget.onCarSelected,
-                  ),
+
+                child: DRopdownmenu(
+                  currentactiveVehicle: widget.currentactiveVehicle,
+                  cars: widget.cars,
+                  onCarSelected: widget.onCarSelected,
                 ),
               ),
             ],
           ),
 
           Container(
-            width: 170,
+            width: phonewidth * 0.45,
             height: 300,
             decoration: BoxDecoration(
               color: Appcolors.defButtonColor,
@@ -396,7 +452,6 @@ class _middleWidgetsState extends State<middleWidgets> {
                         children: [
                           Geologicabold("All Vehicles", Appcolors.black, 17, 0),
                           SizedBox(height: 20),
-                          //! edit this to show the active car of user
                           Container(
                             width: 120,
                             height: 70,
@@ -475,11 +530,12 @@ class _middleWidgetsState extends State<middleWidgets> {
   }
 }
 
-class Dopdownmenu extends StatefulWidget {
+class DRopdownmenu extends StatefulWidget {
   final Function(String) onCarSelected;
   final String currentactiveVehicle;
   final Map<dynamic, dynamic>? cars;
-  const Dopdownmenu({
+
+  const DRopdownmenu({
     required this.currentactiveVehicle,
     required this.cars,
     required this.onCarSelected,
@@ -487,10 +543,10 @@ class Dopdownmenu extends StatefulWidget {
   });
 
   @override
-  State<Dopdownmenu> createState() => _DopdownmenuState();
+  State<DRopdownmenu> createState() => _DRopdownmenuState();
 }
 
-class _DopdownmenuState extends State<Dopdownmenu> {
+class _DRopdownmenuState extends State<DRopdownmenu> {
   String? userselectedcar;
   void initState() {
     super.initState();
@@ -500,13 +556,32 @@ class _DopdownmenuState extends State<Dopdownmenu> {
 
   @override
   Widget build(BuildContext context) {
+    int phonewidth = MediaQuery.of(context).size.width.toInt();
+    int phoneheight = MediaQuery.of(context).size.height.toInt();
     return widget.cars == null
         ? Center(
-            child: Column(
-              children: [
-                Geologicaplain("You dont have a", Appcolors.black, 16, 0),
-                Geologicaplain("registered car", Appcolors.black, 16, 0),
-              ],
+            child: Container(
+              width: MediaQuery.of(context).size.width * 0.4,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.all(Radius.circular(10)),
+              ),
+              child: Column(
+                children: [
+                  Geologicabold(
+                    "You dont have a",
+                    Appcolors.black,
+                    phonewidth * 0.04,
+                    0,
+                  ),
+                  Geologicabold(
+                    "registered car yet",
+                    Appcolors.black,
+                    phonewidth * 0.04,
+                    0,
+                  ),
+                ],
+              ),
             ),
           )
         : DropdownMenu(
@@ -524,9 +599,9 @@ class _DopdownmenuState extends State<Dopdownmenu> {
             initialSelection: widget.currentactiveVehicle,
             label: (userselectedcar == null || userselectedcar == "none")
                 ? Text("Select your car")
-                : boldlato("Active Car: ", Colors.green, 18, 0),
-            menuHeight: 200,
-            width: 190,
+                : boldlato("Active Car: ", Colors.green, 14, 0),
+            menuHeight: 180,
+            width: phonewidth * 0.42,
 
             menuStyle: MenuStyle(
               backgroundColor: WidgetStateProperty.all(Colors.white),

@@ -183,6 +183,7 @@ class Geologicabold extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       text,
+      maxLines: 1,
       style: GoogleFonts.geologica(
         textStyle: TextStyle(
           letterSpacing: letterSpacing,
@@ -215,7 +216,6 @@ class Geologicaboldnotalic extends StatelessWidget {
       maxLines: 1,
       style: GoogleFonts.geologica(
         textStyle: TextStyle(
-          
           letterSpacing: letterSpacing,
           color: color,
           fontSize: size,
@@ -243,11 +243,42 @@ class Geologicaplain extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       text,
+      maxLines: 1,
       style: GoogleFonts.geologica(
         textStyle: TextStyle(
           letterSpacing: letterSpacing,
           color: color,
           fontSize: size,
+        ),
+      ),
+    );
+  }
+}
+
+class Geologicasemibold extends StatelessWidget {
+  final String text;
+  final Color color;
+  final double size;
+  final double letterSpacing;
+
+  const Geologicasemibold(
+    this.text,
+    this.color,
+    this.size,
+    this.letterSpacing, {
+    super.key,
+  });
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      text,
+      maxLines: 1,
+      style: GoogleFonts.geologica(
+        textStyle: TextStyle(
+          letterSpacing: letterSpacing,
+          color: color,
+          fontSize: size,
+          fontWeight: FontWeight.w500,
         ),
       ),
     );

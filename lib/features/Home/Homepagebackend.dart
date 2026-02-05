@@ -1,6 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:mobile_geofencing_app/database/database_dervice.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_database/firebase_database.dart';
+
 
 Future<Map<String, dynamic>?> getUserDatabaseData() async {
   final User? user = FirebaseAuth.instance.currentUser;

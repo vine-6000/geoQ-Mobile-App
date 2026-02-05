@@ -117,7 +117,7 @@ class verifiedemailLogo extends StatelessWidget {
           Positioned(
             bottom: 20,
             right: 20,
-            child: Icon(Icons.verified, size: 140),
+            child: Icon(Icons.verified, size: 140, color: Colors.lightBlue),
           ),
         ],
       ),
