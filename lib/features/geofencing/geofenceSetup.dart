@@ -1,115 +1,76 @@
 import 'package:native_geofence/native_geofence.dart';
-import 'package:mobile_geofencing_app/firebase_options.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:mobile_geofencing_app/firebase_options.dart'; // your existing options file
 import 'package:mobile_geofencing_app/database/database_dervice.dart';
 import 'package:flutter/foundation.dart';
-import 'package:mobile_geofencing_app/features/Home/Homepagebackend.dart';
+import 'package:hive/hive.dart';
+import 'package:hive_flutter/hive_flutter.dart';
+import 'package:path_provider/path_provider.dart';
 
 @pragma('vm:entry-point')
 Future<void> geofenceTriggered(GeofenceCallbackParams params) async {
-  // 1. Give the isolate priority
   await NativeGeofenceBackgroundManager.instance.promoteToForeground();
 
   try {
-    // 2. MUST re-initialize Firebase in this specific bubble
-    // Ensure you have: import 'package:firebase_core/firebase_core.dart';
-    // and import 'firebase_options.dart';
+    // Initialize Firebase if not already initialized
     if (Firebase.apps.isEmpty) {
       await Firebase.initializeApp(
         options: DefaultFirebaseOptions.currentPlatform,
       );
+      debugPrint('✅ Firebase initialized in background isolate');
     }
+    // Initialize Hive in the background isolate
+    final appDocDir = await getApplicationDocumentsDirectory();
+    Hive.init(appDocDir.path);
 
-    // 3. Get the user
-    final user = FirebaseAuth.instance.currentUser;
-    if (user == null) {
-      debugPrint('⚠️ No user found in background isolate. Are they logged in?');
-      return;
-    }
-    final uid = user.uid;
-    final db = DatabaseService();
+    // Open Hive boxes
+    final userBox = await Hive.openBox('user_data');
+    final eventsBox = await Hive.openBox('geofence_events');
 
-    // 1. Fetch user data
-    Map<String, dynamic>? userDatabasedata = await getUserDatabaseData();
-    if (userDatabasedata == null) return;
-
-    // 2. Safely get the active vehicle key (e.g., "Nash_car 69")
-    final String? activeVehicleKey = userDatabasedata["activeVehicle"];
-    final Map<Object?, Object?>? rawCars =
-        userDatabasedata["userCars"] as Map<Object?, Object?>?;
-    final Map<String, dynamic>? allusercars = rawCars != null
-        ? Map<String, dynamic>.from(rawCars)
-        : null;
-
-    if (activeVehicleKey == null ||
-        allusercars == null ||
-        allusercars[activeVehicleKey] == null) {
-      debugPrint('⚠️ Active vehicle or car list missing');
+    // Get cached user info
+    final userInfo = userBox.get('currentUser');
+    if (userInfo == null) {
+      debugPrint('⚠️ No user info in Hive, skipping geofence event');
       return;
     }
 
-    // 3. Extract the car map
-    final String? activeKey = userDatabasedata["activeVehicle"]?.toString();
-    if (activeKey == null || allusercars[activeKey] == null) return;
-
-    final Map<String, dynamic> currentactivecar = Map<String, dynamic>.from(
-      allusercars[activeKey],
-    );
-
-    final Map<String, dynamic> carDataToWrite = {
-      "vehicleType": currentactivecar["vehicleType"],
-      "vehicleColor": currentactivecar["vehicleColor"],
-      "vehicleBrand": currentactivecar["vehicleBrand"],
-      "vehicleModel": currentactivecar["vehicleModel"],
-      "Platenumber": currentactivecar["Platenumber"], // Correct key
+    // Prepare event data
+    final eventData = {
+      'event': params.event.name, // enter / exit
+      'timestamp': DateTime.now().millisecondsSinceEpoch,
+      'userInfo': userInfo, // Name + uniqueId
     };
 
-    // 4. Perform your write
-    switch (params.event) {
-      case GeofenceEvent.enter:
-        // State 1: Just arrived at the perimeter
-        await db.writeData("GeofenceList/$uid", {
-          "Name": user.displayName,
-          "uniqueId": userDatabasedata["uniqueId"] ?? "No data",
-          "enetredAt": getFormattedDate(),
-          "status": "Arrived",
-          "activecar": carDataToWrite,
-          // activeVehicleKey: carDataToWrite,
-        });
-        debugPrint('🟢 User entered perimeter');
-        break;
+    // Store event in Hive as backup
+    await eventsBox.add(eventData);
 
-      case GeofenceEvent.dwell:
-        // State 2: Has been inside for 5 minutes (The "Parked" state)
-        await db.writeData("GeofenceList/$uid", {
-          "Name": user.displayName,
-          "uniqueId": userDatabasedata["uniqueId"] ?? "No data",
-          "parkingAt": getFormattedDate(),
-          "status": "Parked",
-          "activecar": carDataToWrite,
-          // activeVehicleKey: carDataToWrite,
-        });
-        debugPrint('🟡 User parked (Dwelled 5 mins)');
-        break;
+    // Minimal Firebase write
+    final db = DatabaseService();
+    final uid = userInfo['uniqueId'];
+    final userName = userInfo['Name'];
+    final activeCar = userInfo['activecar'];
+    final formattedTime = getFormattedDate();
 
-      case GeofenceEvent.exit:
-        // State 3: Has left the perimeter
-        await db.writeData("GeofenceList/$uid", {
-          "Name": user.displayName,
-          "uniqueId": userDatabasedata["uniqueId"] ?? "No data",
-          "Leftat": getFormattedDate(),
-          "status": "Left",
-          "activecar": carDataToWrite,
-          // activeVehicleKey: carDataToWrite,
-        });
-        debugPrint('🔴 User exited');
-        break;
+    if (params.event == GeofenceEvent.enter) {
+      await db.writeData("GeofenceList/$uid", {
+        "Name": userName,
+        "uniqueId": uid,
+        "enteredTime": formattedTime,
+        "leftTime": null,
+        "status": "Arrived",
+        "activecar": activeCar,
+      });
+      debugPrint('🟢 Firebase: Arrived for $uid');
+    } else if (params.event == GeofenceEvent.exit) {
+      await db.updateData(
+        path: "GeofenceList/$uid",
+        data: {"status": "Left", "leftTime": formattedTime},
+      );
+      debugPrint('🔴 Firebase: Left for $uid');
     }
   } catch (e) {
-    debugPrint('❌ Isolate Logic Error: $e');
+    debugPrint('❌ Background Error: $e');
   } finally {
-    // 5. Always release the priority
     await NativeGeofenceBackgroundManager.instance.demoteToBackground();
   }
 }
@@ -127,23 +88,41 @@ final zone1 = Geofence(
     latitude: 15.018175051420986,
     longitude: 120.67093298065294,
   ),
-  radiusMeters: 500,
-  triggers: {GeofenceEvent.enter, GeofenceEvent.exit, GeofenceEvent.dwell},
+  radiusMeters: 150,
+
+  // Only real physical boundary crossingsq
+  triggers: {GeofenceEvent.enter, GeofenceEvent.exit},
+
   androidSettings: AndroidGeofenceSettings(
-    // Trigger on both Enter AND Dwell
     initialTriggers: {GeofenceEvent.enter},
-    // Set loitering to only 10 seconds for the test
-    loiteringDelay: const Duration(seconds: 20),
     expiration: const Duration(days: 30),
+
+    // Keep responsive but not aggressive, //!SET THIS TO 5 AT MINIMUM
     notificationResponsiveness: const Duration(seconds: 0),
   ),
   iosSettings: const IosGeofenceSettings(initialTrigger: true),
 );
 
-Future<void> setupGeofencing() async {
-  await NativeGeofenceManager.instance.createGeofence(zone1, geofenceTriggered);
-
-  debugPrint('✅ Geofence registered: ${zone1.id}');
+Future<void> setupGeofencing({int retries = 3}) async {
+  int attempt = 0;
+  while (attempt < retries) {
+    try {
+      await NativeGeofenceManager.instance.createGeofence(
+        zone1,
+        geofenceTriggered,
+      );
+      debugPrint('✅ GEOFENCE REGISTERED: ${zone1.id}');
+      return; // success
+    } catch (e) {
+      attempt++;
+      debugPrint('❌ Failed to register geofence (attempt $attempt): $e');
+      if (attempt < retries) {
+        await Future.delayed(const Duration(seconds: 2)); // wait before retry
+      } else {
+        debugPrint('❌ GEOFENCE FAILED AFTER $retries ATTEMPTS');
+      }
+    }
+  }
 }
 
 String getFormattedDate() {
@@ -160,20 +139,9 @@ String getFormattedDate() {
   String hourStr = hour.toString().padLeft(2, '0');
   String minute = date.minute.toString().padLeft(2, '0');
 
-  return "$year-$month-$day $hourStr:$minute $period";
+  // Add seconds here
+  String second = date.second.toString().padLeft(2, '0');
+
+  // Returning with seconds included before the AM/PM period
+  return "$year-$month-$day $hourStr:$minute:$second $period";
 }
-
-// @pragma('vm:entry-point')
-// Future<void> geofenceTriggered(GeofenceCallbackParams params) async {
-//   // 1. Immediately tell Android this is a high-priority task
-//   await NativeGeofenceBackgroundManager.instance.promoteToForeground();
-
-//   // 2. Use a standard print (some emulators catch 'print' better than 'debugPrint')
-//   print('!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!');
-//   print('⚠️ ISOLATE STARTED: ${params.event} ⚠️');
-//   print('!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!');
-
-//   // 3. Demote after a small delay
-//   await Future.delayed(const Duration(seconds: 5));
-//   await NativeGeofenceBackgroundManager.instance.demoteToBackground();
-// }

@@ -6,7 +6,7 @@ class AppRoutes {
   // Auth routes
   static const String login = '/login';
   static const String signup = '/Signup';
-  static const String forgotPassword = '/forgotPassword';
+
   static const String emailverify = '/emailverify';
   static const String emailverified = '/emailverified';
 
@@ -36,4 +36,8 @@ class AppRoutes {
 
   static const String changeemailaccountverification =
       '/changeEmailAccountVerification';
+
+  static const String changeEamilVeirfy = '/changeEamilVeirfy';
+
+  static const String resetpassword = '/resetpassword';
 }

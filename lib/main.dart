@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:device_preview/device_preview.dart';
 import 'package:native_geofence/native_geofence.dart';
+import 'package:hive_flutter/hive_flutter.dart';
+import 'package:mobile_geofencing_app/features/geofencing/geofenceSetup.dart';
 
 import 'firebase_options.dart';
 import 'core/routes/app_routes.dart';
@@ -16,6 +18,12 @@ void main() async {
     DeviceOrientation.portraitUp,
     DeviceOrientation.portraitDown,
   ]);
+
+  // Initialize Hive for local storage
+  await Hive.initFlutter();
+  // Open a dedicated box for geofence events
+  await Hive.openBox('geofence_events');
+  await Hive.openBox('user_data');
 
   // 2. Now you can initialize plugins
   await NativeGeofenceManager.instance.initialize();

@@ -16,45 +16,49 @@ class Getstarted extends StatelessWidget {
   Widget build(BuildContext context) {
     int phonewidth = MediaQuery.of(context).size.width.toInt();
     int phoneheight = MediaQuery.of(context).size.height.toInt();
-    return Scaffold(
-      backgroundColor: Appcolors.defBGcolor,
-      body: Stack(
-        children: [
-          Positioned(
-            bottom: -30,
-            left: -100,
-            child: Transform.rotate(
-              angle: math.pi / 7,
-              child: Image.asset(
-                'assets/DesPngs/Cargovroom.png',
-                width: phonewidth * 1,
-                filterQuality: FilterQuality.high,
+    final mediaQueryData = MediaQuery.of(context);
+    return MediaQuery(
+      data: mediaQueryData.copyWith(textScaler: TextScaler.noScaling),
+      child: Scaffold(
+        backgroundColor: Appcolors.defBGcolor,
+        body: Stack(
+          children: [
+            Positioned(
+              bottom: -30,
+              left: -100,
+              child: Transform.rotate(
+                angle: math.pi / 7,
+                child: Image.asset(
+                  'assets/DesPngs/Cargovroom.png',
+                  width: phonewidth * 1,
+                  filterQuality: FilterQuality.high,
+                ),
               ),
             ),
-          ),
 
-          Positioned(
-            top: phoneheight * 0.05,
-            left: -40,
-            child: Transform.rotate(
-              angle: 0,
-              child: Image.asset(
-                'assets/DesPngs/5andbike.png',
-                width: MediaQuery.of(context).size.width * 1.2,
-                filterQuality: FilterQuality.high,
+            Positioned(
+              top: phoneheight * 0.05,
+              left: -40,
+              child: Transform.rotate(
+                angle: 0,
+                child: Image.asset(
+                  'assets/DesPngs/5andbike.png',
+                  width: MediaQuery.of(context).size.width * 1.2,
+                  filterQuality: FilterQuality.high,
+                ),
               ),
             ),
-          ),
-          Center(
-            child: NEWandImprovedApplogo(
-              width: 110,
-              color: Appcolors.defButtonColor,
-              deccolor: Appcolors.defButtonColor,
+            Center(
+              child: NEWandImprovedApplogo(
+                width: 110,
+                color: Appcolors.defButtonColor,
+                deccolor: Appcolors.defButtonColor,
+              ),
             ),
-          ),
-          backbutton(context, phoneheight),
-          Buttons(context),
-        ],
+            backbutton(context, phoneheight),
+            Buttons(context),
+          ],
+        ),
       ),
     );
   }

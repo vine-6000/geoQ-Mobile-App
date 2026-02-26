@@ -1,43 +1,28 @@
 import 'package:flutter/widgets.dart';
 import 'package:mobile_geofencing_app/database/database_dervice.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_database/firebase_database.dart';
-
 
 Future<Map<String, dynamic>?> getUserDatabaseData() async {
-  final User? user = FirebaseAuth.instance.currentUser;
+  try {
+    final User? user = FirebaseAuth.instance.currentUser;
+    if (user == null) return null;
+    await user.reload(); // Refresh the user's local state
+    await user.getIdToken(true); // Force refresh the security token
+    // TARGET THE CORRECT PATH
+    final snapshot = await DatabaseService().readData("Users/${user.uid}");
 
-  if (user == null) {
-    return null; // Return null if no user
-  }
-
-  // Read user data from database
-  final snapshot = await DatabaseService().readData("Users/${user.uid}");
-
-  // Check if snapshot exists
-  if (snapshot != null && snapshot.value != null) {
-    // Convert to Map<String, dynamic>
-    final rawData = snapshot.value as Map<Object?, Object?>;
-    return Map<String, dynamic>.from(rawData);
-  } else {
-    return null; // Return null if no data
+    if (snapshot != null && snapshot.value != null) {
+      final rawData = snapshot.value as Map<Object?, Object?>;
+      return Map<String, dynamic>.from(rawData);
+    }
+    return null;
+  } catch (e) {
+    // If rules block the request, this prints the error instead of hanging
+    debugPrint("Firebase Error: $e");
+    return null;
   }
 }
 
-// converts the Userauth data to a Map
-Future<Map<String, dynamic>?> getUserAuthdata() async {
-  final User? user = FirebaseAuth.instance.currentUser;
-
-  if (user != null) {
-    Map<String, String> userAuthdata = {
-      "Displayname": user.displayName.toString(),
-      'email': user.email.toString(),
-    };
-
-    return userAuthdata;
-  }
-  return null;
-}
 
 //save the user's currenlt active car that they will be using
 Future<String?> updateuserActivecar(String userActivecar) async {

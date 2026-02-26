@@ -37,11 +37,12 @@ class _softLockScreenState extends State<softLockScreen> {
                 ),
 
                 HammersmithOne("Oops!", Appcolors.black, 40, 1),
-                const Padding(
+                Padding(
                   padding: EdgeInsets.all(16.0),
                   child: Text(
                     "Geofencing requires 'Allow all the time' location access. Please enable it in settings to continue.",
                     textAlign: TextAlign.center,
+                    style: TextStyle(color: Appcolors.defButtonColor),
                   ),
                 ),
                 ElevatedButton(

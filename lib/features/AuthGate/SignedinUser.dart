@@ -51,34 +51,38 @@ class _SignedinpageState extends State<Signedinpage> {
   Widget build(BuildContext context) {
     int phonewidth = MediaQuery.of(context).size.width.toInt();
     int phoneheight = MediaQuery.of(context).size.height.toInt();
-    return Scaffold(
-      backgroundColor: Appcolors.white,
-      body: Center(
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            geoQ2(phonewidth: phonewidth, phoneheight: phoneheight),
-            MidWidgets(phoneheight: phoneheight),
-            Padding(
-              padding: EdgeInsets.only(
-                bottom: MediaQuery.of(context).size.height * 0.2,
+    final mediaQueryData = MediaQuery.of(context);
+    return MediaQuery(
+      data: mediaQueryData.copyWith(textScaler: TextScaler.noScaling),
+      child: Scaffold(
+        backgroundColor: Appcolors.white,
+        body: Center(
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              geoQ2(phonewidth: phonewidth, phoneheight: phoneheight),
+              MidWidgets(phoneheight: phoneheight),
+              Padding(
+                padding: EdgeInsets.only(
+                  bottom: MediaQuery.of(context).size.height * 0.2,
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    SizedBox(height: MediaQuery.of(context).size.height * 0.01),
+                  ],
+                ),
               ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  SizedBox(height: MediaQuery.of(context).size.height * 0.01),
-                ],
+              Positioned(
+                top: 0,
+                child: Welcomeback(
+                  phoneheight: phoneheight,
+                  phonewidth: phonewidth,
+                  username: username!,
+                ),
               ),
-            ),
-            Positioned(
-              top: 0,
-              child: Welcomeback(
-                phoneheight: phoneheight,
-                phonewidth: phonewidth,
-                username: username!,
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

@@ -5,6 +5,7 @@ import 'package:mobile_geofencing_app/core/Decoration/Textstyles.dart';
 import 'package:mobile_geofencing_app/core/routes/app_routes.dart';
 
 import 'package:mobile_geofencing_app/core/widgets/Applogo.dart';
+import 'package:mobile_geofencing_app/core/widgets/Loadingwidget.dart';
 import 'package:mobile_geofencing_app/core/widgets/Snakcbar.dart';
 import 'package:mobile_geofencing_app/core/widgets/backbutton.dart';
 import 'package:mobile_geofencing_app/core/widgets/geoQbottombar.dart';
@@ -69,36 +70,49 @@ class _VerrifyingemailState extends State<Verrifyingemail> {
     super.dispose();
   }
 
+  bool isloading = false;
+
+  void changeisloading() {
+    setState(() {
+      isloading = !isloading;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     int phonewidth = MediaQuery.of(context).size.width.toInt();
     int phoneheight = MediaQuery.of(context).size.height.toInt();
-    return Scaffold(
-      backgroundColor: Appcolors.defBGcolor,
-      body: Stack(
-        children: [
-          topBanner(phWidth: phonewidth, phHeight: phoneheight),
-          widgetsincenter(
-            phWidth: phonewidth,
-            phHeight: phoneheight,
-            secondleft: secondsLeft,
-            startthetimer: startTimer,
-          ),
-
-          Padding(
-            padding: EdgeInsets.only(bottom: phoneheight * 0.05),
-            child: Align(
-              alignment: Alignment.bottomCenter,
-              child: Image.asset(
-                "assets/DesPngs/3guysatcar.png",
-                width: phonewidth * 0.6,
+    final mediaQueryData = MediaQuery.of(context);
+    return MediaQuery(
+      data: mediaQueryData.copyWith(textScaler: TextScaler.noScaling),
+      child: Scaffold(
+        backgroundColor: Appcolors.defBGcolor,
+        body: Stack(
+          children: [
+            Padding(
+              padding: EdgeInsets.only(bottom: phoneheight * 0.065),
+              child: Align(
+                alignment: Alignment.bottomCenter,
+                child: Image.asset(
+                  "assets/DesPngs/3guysatcar.png",
+                  width: phonewidth * 0.6,
+                ),
               ),
             ),
-          ),
+            topBanner(phWidth: phonewidth, phHeight: phoneheight),
+            widgetsincenter(
+              onToggleLoading: changeisloading,
+              phWidth: phonewidth,
+              phHeight: phoneheight,
+              secondleft: secondsLeft,
+              startthetimer: startTimer,
+            ),
 
-          geoQ1(),
-          backbutton(context, phoneheight),
-        ],
+            geoQ1(),
+            backbutton(context, phoneheight),
+            if (isloading) const Loadingwidget(),
+          ],
+        ),
       ),
     );
   }
@@ -109,13 +123,13 @@ class widgetsincenter extends StatelessWidget {
   final int phHeight;
   final int secondleft;
   final VoidCallback startthetimer;
-
+  final VoidCallback onToggleLoading;
   const widgetsincenter({
     required this.phWidth,
     required this.phHeight,
     required this.secondleft,
     required this.startthetimer,
-
+    required this.onToggleLoading,
     super.key,
   });
 
@@ -124,7 +138,7 @@ class widgetsincenter extends StatelessWidget {
     final User? user = FirebaseAuth.instance.currentUser;
     return SizedBox.expand(
       child: Padding(
-        padding: EdgeInsets.only(bottom: phHeight * 0.167),
+        padding: EdgeInsets.only(bottom: phHeight * 0.2),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.end,
           crossAxisAlignment: CrossAxisAlignment.center,
@@ -152,7 +166,11 @@ class widgetsincenter extends StatelessWidget {
               ],
             ),
             SizedBox(height: phHeight * 0.03),
-            Buttons(secondsleft: secondleft, startthetimer: startthetimer),
+            Buttons(
+              secondsleft: secondleft,
+              startthetimer: startthetimer,
+              onToggleLoading: onToggleLoading,
+            ),
             (secondleft > 0)
                 ? Lato(
                     "Please wait before resending: $secondleft",
@@ -169,9 +187,11 @@ class widgetsincenter extends StatelessWidget {
 }
 
 class Buttons extends StatefulWidget {
+  final VoidCallback onToggleLoading;
   const Buttons({
     required this.secondsleft,
     required this.startthetimer,
+    required this.onToggleLoading,
     super.key,
   });
   final int secondsleft;
@@ -193,28 +213,44 @@ class _ButtonsState extends State<Buttons> {
             height: phWidth * 0.075,
             child: ElevatedButton(
               onPressed: () async {
-                User? user = FirebaseAuth.instance.currentUser;
-                if (user == null) return;
-                await user.reload();
+                try {
+                  widget.onToggleLoading();
+                  User? user = FirebaseAuth.instance.currentUser;
+                  if (user == null) {
+                    widget.onToggleLoading(); // Must turn off before returning!
+                    return;
+                  }
+                  await user.reload();
+                  user = FirebaseAuth.instance.currentUser;
+                  if (user == null) {
+                    widget.onToggleLoading(); // Must turn off before returning!
+                    return;
+                  }
 
-                user = FirebaseAuth.instance.currentUser;
-                if (user == null) return;
-
-                
-                if (!mounted) return;
-                if (user.emailVerified) {
+                  if (!mounted) return;
+                  if (user.emailVerified) {
+                    showBeautifulSnackBar(
+                      context,
+                      message: "Email has been verified",
+                      type: SnackBarType.success,
+                    );
+                    widget.onToggleLoading();
+                    Navigator.pushNamed(context, AppRoutes.emailverified);
+                  } else {
+                    showBeautifulSnackBar(
+                      context,
+                      message: "Your email is still not verified",
+                      type: SnackBarType.error,
+                    );
+                  }
+                } catch (e) {
                   showBeautifulSnackBar(
                     context,
-                    message: "Email has been verified",
-                    type: SnackBarType.success,
-                  );
-                  Navigator.pushNamed(context, AppRoutes.emailverified);
-                } else {
-                  showBeautifulSnackBar(
-                    context,
-                    message: "Your email is still not verified",
+                    message: "An error occurred",
                     type: SnackBarType.error,
                   );
+                } finally {
+                  widget.onToggleLoading();
                 }
               },
 
@@ -250,36 +286,48 @@ class _ButtonsState extends State<Buttons> {
               onPressed: (widget.secondsleft > 0)
                   ? null
                   : () async {
-                      final String? errmessage = await Sendemailverification();
-                      if (!mounted) return;
-                      if (errmessage == null) {
-                        widget.startthetimer();
+                      try {
+                        widget.onToggleLoading();
+                        final String? errmessage =
+                            await Sendemailverification();
+                        if (!mounted) return;
+                        if (errmessage == null) {
+                          widget.startthetimer();
+                          showBeautifulSnackBar(
+                            context,
+                            message: "Email verification has been Re-Sent!",
+                            type: SnackBarType.success,
+                          );
+                        } else if (errmessage ==
+                            "Your email is already verified.") {
+                          showBeautifulSnackBar(
+                            context,
+                            message: errmessage,
+                            type: SnackBarType.info,
+                          );
+                        } else {
+                          showBeautifulSnackBar(
+                            context,
+                            message: errmessage,
+                            type: SnackBarType.error,
+                          );
+                        }
+                      } catch (e) {
                         showBeautifulSnackBar(
                           context,
-                          message: "Email verification has been Re-Sent!",
-                          type: SnackBarType.success,
-                        );
-                      }
-                      if (errmessage == "Your email is already verified.") {
-                        showBeautifulSnackBar(
-                          context,
-                          message: errmessage!,
-                          type: SnackBarType.info,
-                        );
-                      } else {
-                        showBeautifulSnackBar(
-                          context,
-                          message: errmessage!,
+                          message: "An Error Has Occured",
                           type: SnackBarType.error,
                         );
+                      } finally {
+                        if (mounted) {
+                          widget.onToggleLoading();
+                        }
                       }
                     },
 
               //Border.all(width: 0),
               style: ElevatedButton.styleFrom(
-                backgroundColor: (widget.secondsleft > 0)
-                    ? Colors.grey
-                    : Appcolors.white,
+                backgroundColor: Appcolors.white,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(
                     10,

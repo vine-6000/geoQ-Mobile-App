@@ -11,7 +11,7 @@ import 'SignedinUser.dart';
 import 'package:mobile_geofencing_app/core/widgets/Loadingwidget.dart';
 import 'Nointernetconnection.dart';
 
-final String currentAppVersion = "0.6";
+final String currentAppVersion = "1.2.5";
 
 class Authgate extends StatefulWidget {
   const Authgate({super.key});
@@ -75,26 +75,50 @@ class _AuthgateState extends State<Authgate> {
 
   @override
   Widget build(BuildContext context) {
+    // 1. Permanent Loading State (While checking Internet/Version)
     if (isLoading) {
       return Scaffold(
         backgroundColor: Appcolors.defBGcolor,
-        body: Loadingwidget(),
+        body: const Loadingwidget(),
       );
     }
+
+    // 2. The Internet Guard
     if (!hasInternet) {
       return NoInternetPage(checkWifandVer: startupchecks);
     }
+
+    // 3. THE VERSION LOCK (Strict Check)
+    // This will stay on the Update page until the versions match exactly.
     if (currentAppVersion != requiredVersion) {
       return UpdateRequiredPage(
         currentVersion: currentAppVersion,
         requiredVersion: requiredVersion,
       );
     }
-    final user = FirebaseAuth.instance.currentUser;
 
-    if (user == null || !user.emailVerified) {
-      return Oppenningpage();
-    }
-    return Signedinpage();
+    // 4. THE AUTH GUARD (Reactive)
+    // By using a Stream, the UI "listens" for the account deletion.
+    return StreamBuilder<User?>(
+      stream: FirebaseAuth.instance.authStateChanges(),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return Scaffold(
+            backgroundColor: Appcolors.defBGcolor,
+            body: const Loadingwidget(),
+          );
+        }
+
+        final user = snapshot.data;
+
+        // If user is deleted or logs out, snapshot.data becomes null.
+        // This builder will immediately swap Signedinpage() for Oppenningpage().
+        if (user == null || !user.emailVerified) {
+          return const Oppenningpage();
+        }
+
+        return const Signedinpage();
+      },
+    );
   }
 }

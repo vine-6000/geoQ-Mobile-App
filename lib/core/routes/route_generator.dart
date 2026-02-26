@@ -9,10 +9,9 @@ import '../../features/AuthGate/Getstarted.dart';
 
 // // Auth imports
 import '../../features/authentication/Loginpage.dart';
-// import '../../auth/LogInSystem/SignUp.dart';
 import '../../features/authentication/EmailVerification.dart';
 import '../../features/authentication/Userverified.dart';
-// import '../../auth/LogInSystem/ForgotPassword.dart';
+import 'package:mobile_geofencing_app/features/authentication/ForgotPasswordPage.dart';
 
 // Home import
 import '../../features/home/Homepage.dart';
@@ -35,7 +34,7 @@ import '../../features/Userprofile/EditUserProfile.dart';
 import '../../features/Userprofile/EditUserRole.dart';
 import '../../features/Userprofile/ChangePassAccountVerification.dart';
 import '../../features/Userprofile/ChangeEmailAccountVerification.dart';
-
+import 'package:mobile_geofencing_app/features/Userprofile/ChangeEmailSent.dart';
 // Delete account
 // import '../../features/MembersList/AppandNavbar.dart';
 // import '../../features/MembersList/TeachersList.dart';
@@ -73,9 +72,6 @@ class RouteGenerator {
 
       case AppRoutes.signup:
         return MaterialPageRoute(builder: (_) => const Signuppage());
-
-      // case AppRoutes.forgotPassword:
-      //   return MaterialPageRoute(builder: (_) => const Forgotpassword());
 
       case AppRoutes.emailverify:
         return MaterialPageRoute(builder: (_) => const Verrifyingemail());
@@ -127,6 +123,16 @@ class RouteGenerator {
           builder: (_) => const Changeemailaccountverification(),
         );
 
+      case AppRoutes.changeEamilVeirfy:
+        return MaterialPageRoute(
+          builder: (_) => const Changeemailsent(),
+          settings: settings,
+        );
+
+           case AppRoutes.resetpassword:
+        return MaterialPageRoute(
+          builder: (_) => const Forgotpasswordpage(),
+        );
 
       default:
         return _errorRoute();
@@ -135,55 +141,63 @@ class RouteGenerator {
 
   static Route<dynamic> _errorRoute() {
     return MaterialPageRoute(
-      builder: (context) => Scaffold(
-        backgroundColor: Colors.grey.shade100,
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24.0),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  Icons.search_off_rounded,
-                  size: 96,
-                  color: Colors.grey.shade600,
+      builder: (context) {
+        // We get the context here, inside the builder!
+        final mediaQueryData = MediaQuery.of(context);
+
+        return MediaQuery(
+          data: mediaQueryData.copyWith(textScaler: TextScaler.noScaling),
+          child: Scaffold(
+            backgroundColor: Colors.grey.shade100,
+            body: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24.0),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.search_off_rounded,
+                      size: 96,
+                      color: Colors.grey.shade600,
+                    ),
+                    const SizedBox(height: 24),
+                    const Text(
+                      'Page Not Found',
+                      style: TextStyle(
+                        fontSize: 26,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black54,
+                      ),
+                    ),
+                    const Text(
+                      'Error 404 (I think...)',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black54,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    const Text(
+                      'The page you’re looking for doesn’t exist\nsorry for the inconvenience.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 16, color: Colors.black54),
+                    ),
+                    const SizedBox(height: 32),
+                    ElevatedButton.icon(
+                      onPressed: () {
+                        Navigator.of(context).pop();
+                      },
+                      icon: const Icon(Icons.arrow_back),
+                      label: const Text('Go back'),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 24),
-                const Text(
-                  'Page Not Found',
-                  style: TextStyle(
-                    fontSize: 26,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.black54,
-                  ),
-                ),
-                const Text(
-                  'Error 404 (I think...)',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.black54,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                const Text(
-                  'The page you’re looking for doesn’t exist\nsorry for the incovinience.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 16, color: Colors.black54),
-                ),
-                const SizedBox(height: 32),
-                ElevatedButton.icon(
-                  onPressed: () {
-                    Navigator.of(context).pop();
-                  },
-                  icon: const Icon(Icons.arrow_back),
-                  label: const Text('Go back'),
-                ),
-              ],
+              ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

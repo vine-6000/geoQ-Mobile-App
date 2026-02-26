@@ -9,10 +9,13 @@ import 'package:mobile_geofencing_app/core/widgets/Loadingwidget.dart';
 import 'package:mobile_geofencing_app/core/widgets/geoqbottombar.dart';
 
 import 'package:mobile_geofencing_app/core/widgets/CustombottomnavBar.dart';
+import 'package:mobile_geofencing_app/features/GeolistCheckingPage/CheckgeofenceList.dart';
 import 'package:mobile_geofencing_app/features/Userprofile/Viewuserprofile.dart';
 import 'package:mobile_geofencing_app/database/database_dervice.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 
 import 'Homepagebackend.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class Homepage extends StatefulWidget {
   const Homepage({super.key});
@@ -22,6 +25,28 @@ class Homepage extends StatefulWidget {
 }
 
 class _HomepageState extends State<Homepage> {
+  Future<void> _launchURL() async {
+    final Uri url = Uri.parse(
+      'https://drive.google.com/drive/folders/1aNVIsjpmT2a1OzUSC8p7mAdxlW6IDTEP?fbclid=IwY2xjawPxfppleHRuA2FlbQIxMQBzcnRjBmFwcF9pZAEwAAEevGJrQCa-p0Lc_fyps1Rqa6kj1HVshaNVF8_5MZNeaH7-PoroKLhVprGTkb8_aem_7mc4vlRypxIIXAPoMqo8fQ',
+    );
+
+    try {
+      // mode: LaunchMode.externalApplication is the best choice here
+      // as it avoids Google Drive login issues inside an in-app webview.
+      if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
+        throw Exception('Could not launch $url');
+      }
+    } catch (e) {
+      if (mounted) {
+        showBeautifulSnackBar(
+          context,
+          message: "Could not open the link. Please check your internet.",
+          type: SnackBarType.error,
+        );
+      }
+      debugPrint(e.toString());
+    }
+  }
   //App permission logic
 
   bool isLocationAlwaysGranted = false;
@@ -75,144 +100,195 @@ class _HomepageState extends State<Homepage> {
   Widget build(BuildContext context) {
     int phonewidth = MediaQuery.of(context).size.width.toInt();
     int phoneheight = MediaQuery.of(context).size.height.toInt();
-
-    return Scaffold(
-      resizeToAvoidBottomInset: false,
-      backgroundColor: Appcolors.lighterdefBGcolor,
-      extendBody: true,
-      body: StreamBuilder<DataSnapshot?>(
-        stream: _userStream,
-        builder: (context, snapshot) {
-          // LADDER STEP 1: Check if we are still connecting
-          if (snapshot.connectionState == ConnectionState.waiting &&
-              !snapshot.hasData) {
-            return Loadingwidget();
-          }
-
-          // LADDER STEP 2: Check for errors
-          if (snapshot.hasError) {
-            return Geologicasemibold(
-              "Error: ${snapshot.error}",
-              Appcolors.defButtonColor,
-              17,
-              0,
-            );
-          }
-
-          // LADDER STEP 3: Check if the data exists
-          if (snapshot.hasData && snapshot.data != null) {
-            // NOW you can safely use your data
-            final value = snapshot.data!.value;
-            if (value is! Map) {
-              return Center(child: Text("Invalid user data"));
+    final mediaQueryData = MediaQuery.of(context);
+    return MediaQuery(
+      data: mediaQueryData.copyWith(textScaler: TextScaler.noScaling),
+      child: Scaffold(
+        resizeToAvoidBottomInset: false,
+        backgroundColor: Appcolors.lighterdefBGcolor,
+        extendBody: true,
+        body: StreamBuilder<DataSnapshot?>(
+          stream: _userStream,
+          builder: (context, snapshot) {
+            // LADDER STEP 1: Check if we are still connecting
+            if (snapshot.connectionState == ConnectionState.waiting &&
+                !snapshot.hasData) {
+              return Loadingwidget();
             }
 
-            final myData = Map<String, dynamic>.from(value);
+            // LADDER STEP 2: Check for errors
+            if (snapshot.hasError) {
+              return Geologicasemibold(
+                "Error: ${snapshot.error}",
+                Appcolors.defButtonColor,
+                17,
+                0,
+              );
+            }
 
-            displayname = myData["displayName"] ?? "N/A";
-            email = myData["email"] ?? "N/A";
-            role = myData['role'] ?? "N/A";
-            uniqueId = myData['uniqueId'] ?? "N/A";
+            // LADDER STEP 3: Check if the data exists
+            if (snapshot.hasData && snapshot.data != null) {
+              // NOW you can safely use your data
+              final value = snapshot.data!.value;
+              if (value is! Map) {
+                return Center(child: Text("Invalid user data"));
+              }
 
-            currentactiveVehicle = myData['activeVehicle'] ?? 'none';
-            cars = myData['userCars'] ?? null;
-            print("User Cars: $cars");
-            debugPrint("$displayname's cars");
+              final myData = Map<String, dynamic>.from(value);
 
-            return currentpageindex == 2
-                ? Userprofile(
-                    displayname: displayname,
-                    email: email,
-                    role: role,
-                    uniqueId: uniqueId,
-                  )
-                : Stack(
-                    children: [
-                      geoQ1(),
-                      LearnMore(phWidth: phonewidth, phHeight: phoneheight),
-                      welcomeuser(
-                        username: displayname,
-                        userId: uniqueId,
-                        phoneheight: phoneheight,
-                      ),
-                      middleWidgets(
-                        currentactiveVehicle: currentactiveVehicle,
-                        platenumber: platenum,
-                        displayname: displayname,
-                        uid: uniqueId,
-                        cars: cars,
-                        onCarSelected: onCarSelected,
-                      ),
-                    ],
-                  );
-          }
+              displayname = myData["displayName"] ?? "N/A";
+              email = myData["email"] ?? "N/A";
+              role = myData['role'] ?? "N/A";
+              uniqueId = myData['uniqueId'] ?? "N/A";
 
-          // LADDER STEP 4: Default/Empty state
-          return Center(
-            child: Geologicasemibold(
-              "No Data Found.",
-              Appcolors.defButtonColor,
-              17,
-              0,
-            ),
-          );
-        },
-      ),
+              currentactiveVehicle = myData['activeVehicle'] ?? 'none';
+              cars = myData['userCars'] ?? null;
+              print("User Cars: $cars");
+              debugPrint("$displayname's cars");
 
-      // use stream builder to check if nav bas should disapear or appear
-      bottomNavigationBar: StreamBuilder<DataSnapshot?>(
-        stream: _userStream,
-        builder: (context, snapshot) {
-          // Hide nav bar while loading or no data
-          if (snapshot.connectionState == ConnectionState.waiting ||
-              !snapshot.hasData ||
-              snapshot.data?.value == null) {
-            return const SizedBox.shrink();
-          }
+              // ================= Hive Update =================
+              final userBox = Hive.box('user_data');
 
-          // Show nav bar once data is ready
-          return currentpageindex == 1
-              ? Custombottomnavbar(
-                  phonewidth: phonewidth,
-                  phoneheight: phoneheight,
-                  onLeftPressed: () {},
-                  onCenterPressed: () {
-                    setState(() {
-                      currentpageindex = 2;
-                    });
-                  },
-                  onRightPressed: () {
-                    showBeautifulSnackBar(
-                      context,
-                      message: "This page is still underconstruction",
-                      type: SnackBarType.warning,
-                    );
-                  },
-                  onCentertcolor: Appcolors.white,
-                  onLeftcolor: Appcolors.Grey_2,
-                  onRighttcolor: Appcolors.white,
-                )
-              : Custombottomnavbar(
-                  phonewidth: phonewidth,
-                  phoneheight: phoneheight,
-                  onLeftPressed: () {
-                    setState(() {
-                      currentpageindex = 1;
-                    });
-                  },
-                  onCenterPressed: () {},
-                  onRightPressed: () {
-                    showBeautifulSnackBar(
-                      context,
-                      message: "This page is still underconstruction",
-                      type: SnackBarType.warning,
-                    );
-                  },
-                  onCentertcolor: Appcolors.Grey_2,
-                  onLeftcolor: Appcolors.white,
-                  onRighttcolor: Appcolors.white,
+              // Extract active car data
+              final Map<String, dynamic> activeCarData =
+                  cars?[currentactiveVehicle] != null
+                  ? Map<String, dynamic>.from(cars![currentactiveVehicle])
+                  : {};
+
+              // Only update if data changed
+              final currentHiveData = userBox.get('currentUser');
+              if (currentHiveData == null ||
+                  currentHiveData['Name'] != displayname ||
+                  currentHiveData['uniqueId'] != uniqueId ||
+                  currentHiveData['activecar'] != activeCarData) {
+                userBox.put('currentUser', {
+                  'Name': displayname,
+                  'uniqueId': uniqueId,
+                  'activecar': activeCarData,
+                });
+                debugPrint("✅ Hive updated with latest user info");
+              }
+              // ===============================================
+
+              // ================= Return UI ===================
+              if (currentpageindex == 2) {
+                return Userprofile(
+                  displayname: displayname,
+                  email: email,
+                  role: role,
+                  uniqueId: uniqueId,
                 );
-        },
+              } else if (currentpageindex == 3) {
+                return Checkgeofencelist(uid: uniqueId ?? "No",);
+              } else {
+                return Stack(
+                  children: [
+                    geoQ1(),
+                    LearnMore(
+                      phWidth: phonewidth,
+                      phHeight: phoneheight,
+                      onLaunch: _launchURL,
+                    ),
+                    welcomeuser(
+                      username: displayname,
+                      userId: uniqueId,
+                      phoneheight: phoneheight,
+                    ),
+                    middleWidgets(
+                      currentactiveVehicle: currentactiveVehicle,
+                      platenumber: platenum,
+                      displayname: displayname,
+                      uid: uniqueId,
+                      cars: cars,
+                      onCarSelected: onCarSelected,
+                    ),
+                  ],
+                );
+              }
+            }
+
+            // LADDER STEP 4: Default/Empty state
+            return Center(
+              child: Geologicasemibold(
+                "No Data Found.",
+                Appcolors.defButtonColor,
+                17,
+                0,
+              ),
+            );
+          },
+        ),
+
+        // use stream builder to check if nav bas should disapear or appear
+        bottomNavigationBar: StreamBuilder<DataSnapshot?>(
+          stream: _userStream,
+          builder: (context, snapshot) {
+            // Hide nav bar while loading or no data
+            if (snapshot.connectionState == ConnectionState.waiting ||
+                !snapshot.hasData ||
+                snapshot.data?.value == null) {
+              return const SizedBox.shrink();
+            }
+
+            // Show nav bar once data is ready
+            return currentpageindex == 1
+                ? Custombottomnavbar(
+                    phonewidth: phonewidth,
+                    phoneheight: phoneheight,
+                    onLeftPressed: () {},
+                    onCenterPressed: () {
+                      setState(() {
+                        currentpageindex = 2;
+                      });
+                    },
+                    onRightPressed: () {
+                      setState(() {
+                        currentpageindex = 3;
+                      });
+                    },
+                    onCentertcolor: Appcolors.white,
+                    onLeftcolor: Appcolors.Grey_2,
+                    onRighttcolor: Appcolors.white,
+                  )
+                : currentpageindex == 2
+                ? Custombottomnavbar(
+                    phonewidth: phonewidth,
+                    phoneheight: phoneheight,
+                    onLeftPressed: () {
+                      setState(() {
+                        currentpageindex = 1;
+                      });
+                    },
+                    onCenterPressed: () {},
+                    onRightPressed: () {
+                      setState(() {
+                        currentpageindex = 3;
+                      });
+                    },
+                    onCentertcolor: Appcolors.Grey_2,
+                    onLeftcolor: Appcolors.white,
+                    onRighttcolor: Appcolors.white,
+                  )
+                : Custombottomnavbar(
+                    phonewidth: phonewidth,
+                    phoneheight: phoneheight,
+                    onLeftPressed: () {
+                      setState(() {
+                        currentpageindex = 1;
+                      });
+                    },
+                    onCenterPressed: () {
+                      setState(() {
+                        currentpageindex = 2;
+                      });
+                    },
+                    onRightPressed: () {},
+                    onCentertcolor: Appcolors.white,
+                    onLeftcolor: Appcolors.white,
+                    onRighttcolor: Appcolors.Grey_2,
+                  );
+          },
+        ),
       ),
     );
   }
@@ -269,7 +345,13 @@ class welcomeuser extends StatelessWidget {
 class LearnMore extends StatelessWidget {
   final int phWidth;
   final int phHeight;
-  const LearnMore({required this.phWidth, required this.phHeight, super.key});
+  final VoidCallback onLaunch;
+  const LearnMore({
+    required this.phWidth,
+    required this.phHeight,
+    super.key,
+    required this.onLaunch,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -310,9 +392,10 @@ class LearnMore extends StatelessWidget {
                       onPressed: () {
                         showBeautifulSnackBar(
                           context,
-                          message: "Start Tutorial",
+                          message: "Redirecting to Tutorial Drive",
                           type: SnackBarType.info,
                         );
+                        onLaunch();
                         // Navigator.pushNamed(context, "AppRoutes.addcarinfo");
                       },
                       style: ElevatedButton.styleFrom(
@@ -597,7 +680,7 @@ class _DRopdownmenuState extends State<DRopdownmenu> {
             ),
             textStyle: TextStyle(color: Appcolors.black),
             initialSelection: widget.currentactiveVehicle,
-            label: (userselectedcar == null || userselectedcar == "none")
+            label: (userselectedcar == null || userselectedcar == null)
                 ? Text("Select your car")
                 : boldlato("Active Car: ", Colors.green, 14, 0),
             menuHeight: 180,

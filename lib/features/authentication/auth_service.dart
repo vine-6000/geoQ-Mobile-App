@@ -59,6 +59,8 @@ class Authservice {
       return true;
     } on FirebaseAuthException catch (e) {
       switch (e.code) {
+        case 'invalid-credential':
+          errMessage = 'Invalid email or password. Please try again.';
         case 'user-not-found':
           errMessage = 'No account found with this email.';
           break;
@@ -84,8 +86,7 @@ class Authservice {
     }
   }
 
-
-// Change password
+  // Change password
   Future<bool> changePassword(String newPassword) async {
     errMessage = '';
     try {
@@ -142,8 +143,6 @@ class Authservice {
       return false;
     }
   }
-
-
 
   Future<bool> sendEmailVerification() async {
     errMessage = '';
@@ -209,7 +208,6 @@ class Authservice {
     }
   }
 
-
   Future<bool> updateEmail(String newEmail) async {
     errMessage = '';
     try {
@@ -244,7 +242,6 @@ class Authservice {
       return false;
     }
   }
-
 
   // Delete account
   Future<bool> deleteAccount() async {

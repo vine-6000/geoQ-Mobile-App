@@ -73,7 +73,7 @@ class Custombottomnavbar extends StatelessWidget {
                   foregroundColor: Appcolors.defButtonColor, // The icon color
                 ),
                 onPressed: onCenterPressed,
-                icon: Icon(Icons.person_2_outlined),
+                icon: Icon(Icons.person_outlined),
               ),
               IconButton.filled(
                 iconSize: 35,
@@ -83,7 +83,7 @@ class Custombottomnavbar extends StatelessWidget {
                   foregroundColor: Appcolors.defButtonColor, // The icon color
                 ),
                 onPressed: onRightPressed,
-                icon: Icon(Icons.settings),
+                icon: Icon(Icons.public),
               ),
             ],
           ),

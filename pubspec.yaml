@@ -19,6 +19,9 @@ dependencies:
   native_geofence: ^1.2.0
   permission_handler: ^12.0.1
   showcaseview: ^5.0.1
+  url_launcher: ^6.3.2
+  hive: ^2.2.3
+  hive_flutter: ^1.1.0
 
 dev_dependencies:
   flutter_test:
@@ -60,3 +63,5 @@ flutter:
     - assets/DesPngs/Guysittingdown.png
     - assets/DesPngs/noWifi.png
     - assets/DesPngs/GirlWithPhone.png
+
+    - assets/DesPngs/padlock.png

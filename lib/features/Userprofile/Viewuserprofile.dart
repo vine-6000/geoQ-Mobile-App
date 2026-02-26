@@ -11,6 +11,7 @@ import 'package:mobile_geofencing_app/core/widgets/geoQbottombar.dart';
 import 'package:mobile_geofencing_app/features/Userprofile/Userprofilebackend.dart';
 import 'package:awesome_dialog/awesome_dialog.dart';
 
+//Im recieving these info from the Home page, since the Home page and this Page arent really seperate
 class Userprofile extends StatefulWidget {
   final String? displayname;
   final String? email;
@@ -38,40 +39,42 @@ class _UserprofileState extends State<Userprofile> {
 
   @override
   Widget build(BuildContext context) {
-    int phonewidth = MediaQuery.of(context).size.width.toInt();
-    int phoneheight = MediaQuery.of(context).size.height.toInt();
-    return Scaffold(
-      resizeToAvoidBottomInset: false,
-      backgroundColor: Appcolors.lighterdefBGcolor,
-      body: Stack(
-        children: [
-          geoQ1(),
-          Column(
-            children: [
-              HeadingWidget(
-                username: widget.displayname!,
-                userUID: widget.uniqueId!,
-              ),
-              Containerwidget(
-                displayname: widget.displayname,
-                email: widget.email,
-                role: widget.role,
-                uniqueId: widget.uniqueId,
-              ),
-            ],
-          ),
-          Positioned(
-            bottom: -30,
-            left: -30,
-            child: Image.asset(
-              "assets/DesPngs/GirlWithPhone.png",
-              width:
-                  //    phWidth *
-                  160, // Slightly wider than its container
-              fit: BoxFit.contain,
+    final mediaQueryData = MediaQuery.of(context);
+    return MediaQuery(
+      data: mediaQueryData.copyWith(textScaler: TextScaler.noScaling),
+      child: Scaffold(
+        resizeToAvoidBottomInset: false,
+        backgroundColor: Appcolors.lighterdefBGcolor,
+        body: Stack(
+          children: [
+            geoQ1(),
+            Column(
+              children: [
+                HeadingWidget(
+                  username: widget.displayname!,
+                  userUID: widget.uniqueId!,
+                ),
+                Containerwidget(
+                  displayname: widget.displayname,
+                  email: widget.email,
+                  role: widget.role,
+                  uniqueId: widget.uniqueId,
+                ),
+              ],
             ),
-          ),
-        ],
+            Positioned(
+              bottom: -30,
+              left: -30,
+              child: Image.asset(
+                "assets/DesPngs/GirlWithPhone.png",
+                width:
+                    //    phWidth *
+                    160, // Slightly wider than its container
+                fit: BoxFit.contain,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -96,7 +99,6 @@ class _HeadingWidgetState extends State<HeadingWidget> {
     int phonewidth = MediaQuery.of(context).size.width.toInt();
     int phoneheight = MediaQuery.of(context).size.height.toInt();
     return Padding(
-      
       padding: EdgeInsets.only(top: phoneheight * 0.04),
       child: Container(
         width: phonewidth.toDouble(),
@@ -184,7 +186,7 @@ class _ContainerwidgetState extends State<Containerwidget> {
                 SizedBox(height: 15),
                 AccountDetailsWidget(email: widget.email, role: widget.role),
                 SizedBox(height: 15),
-                AccountOptionsWidget(),
+                AccountOptionsWidget(uid: widget.uniqueId ?? "No Uid"),
               ],
             ),
           ),
@@ -306,7 +308,7 @@ class _AccountDetailsWidgetState extends State<AccountDetailsWidget> {
           Geologicasemibold("Account Details: ", Appcolors.black, 17, 1.5),
           SizedBox(height: 10),
           UserinfoDisplayWiddget(
-            route: "AppRoutes.changeemailaccountverification",
+            route: AppRoutes.changeemailaccountverification,
             icon: Icons.email_outlined,
             heading: "Email: ",
             userinfo: widget.email ?? "User Name",
@@ -332,7 +334,8 @@ class _AccountDetailsWidgetState extends State<AccountDetailsWidget> {
 }
 
 class AccountOptionsWidget extends StatefulWidget {
-  const AccountOptionsWidget({super.key});
+  final String uid;
+  const AccountOptionsWidget({required this.uid, super.key});
 
   @override
   State<AccountOptionsWidget> createState() => _AccountOptionsWidgetState();
@@ -351,7 +354,7 @@ class _AccountOptionsWidgetState extends State<AccountOptionsWidget> {
         children: [
           Geologicasemibold("Account Options: ", Appcolors.black, 17, 1.5),
           SizedBox(height: 10),
-          BottomButtons(),
+          BottomButtons(uid: widget.uid),
         ],
       ),
     );
@@ -508,7 +511,8 @@ class _UserinfoDisplayWiddgetState extends State<UserinfoDisplayWiddget> {
 }
 
 class BottomButtons extends StatefulWidget {
-  const BottomButtons({super.key});
+  final String uid;
+  const BottomButtons({required this.uid, super.key});
 
   @override
   State<BottomButtons> createState() => _BottomButtonsState();
@@ -524,7 +528,7 @@ class _BottomButtonsState extends State<BottomButtons> {
           ElevatedButton(
             onPressed: () async {
               if (!mounted) return;
-              DialogService.showLogoutDialog(context);
+              DialogService.showLogoutDialog(context, widget.uid);
               //  User? user = FirebaseAuth.instance.currentUser;
             },
             style: ElevatedButton.styleFrom(
@@ -542,7 +546,7 @@ class _BottomButtonsState extends State<BottomButtons> {
           ElevatedButton(
             onPressed: () async {
               if (!mounted) return;
-              DialogService.showDeletetDialog(context);
+              DialogService.showDeletetDialog(context, widget.uid);
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: Appcolors.defButtonColor,
@@ -562,7 +566,7 @@ class _BottomButtonsState extends State<BottomButtons> {
 }
 
 class DialogService {
-  static void showLogoutDialog(BuildContext context) {
+  static void showLogoutDialog(BuildContext context, String uid) {
     AwesomeDialog(
       context: context,
       dialogType: DialogType.warning,
@@ -571,26 +575,33 @@ class DialogService {
       title: 'Logout',
       desc: 'Are you sure you want to log out of your account?',
       btnCancelOnPress: () {}, // Simply closes the dialog
+      // Inside showLogoutDialog...
       btnOkOnPress: () async {
-        String? errmessage = await signoutuser();
+        String? errmessage = await removefromGeoQList(uid);
+        errmessage = await signoutuser();
         if (errmessage != null) {
-          showBeautifulSnackBar(
-            context,
-            message: errmessage,
-            type: SnackBarType.error,
-          );
+          if (context.mounted) {
+            showBeautifulSnackBar(
+              context,
+              message: errmessage,
+              type: SnackBarType.error,
+            );
+          }
         } else {
-          showBeautifulSnackBar(
-            context,
-            message: "Sucessfully signedout User",
-            type: SnackBarType.success,
-          );
-          Navigator.pushNamedAndRemoveUntil(
-            context,
-            AppRoutes.oppening,
-            (Route<dynamic> route) =>
-                false, // This "false" clears the entire history
-          );
+          // No Navigator call needed! The AuthGate handles it.
+          if (context.mounted) {
+            Navigator.pushNamedAndRemoveUntil(
+              context,
+              AppRoutes
+                  .authgate, // Point this to the route that loads Authgate()
+              (route) => false,
+            );
+            showBeautifulSnackBar(
+              context,
+              message: "Successfully signed out",
+              type: SnackBarType.success,
+            );
+          }
         }
       },
       btnOkText: 'Logout',
@@ -600,7 +611,7 @@ class DialogService {
     ).show();
   }
 
-  static void showDeletetDialog(BuildContext context) {
+  static void showDeletetDialog(BuildContext context, String uid) {
     final TextEditingController passwordController = TextEditingController();
     AwesomeDialog(
       context: context,
@@ -646,28 +657,34 @@ class DialogService {
         color: Colors.red.shade700,
       ),
       btnCancelOnPress: () {}, // Simply closes the dialog
+      // Inside showDeletetDialog...
       btnOkOnPress: () async {
-        String? errmessag = await deleteUserAccount(passwordController.text);
+        // 1. Capture the context immediately before the async gap
+        final navigator = Navigator.of(context);
+
+        String? errmessag = await removefromGeoQList(uid);
+        errmessag = await deleteUserAccount(passwordController.text);
 
         if (errmessag != null) {
-          showBeautifulSnackBar(
-            context,
-            message: errmessag,
-            type: SnackBarType.error,
-          );
+          if (context.mounted) {
+            showBeautifulSnackBar(
+              context,
+              message: errmessag,
+              type: SnackBarType.error,
+            );
+          }
         } else {
-          showBeautifulSnackBar(
-            context,
-            message: "User data has been deleted",
-            type: SnackBarType.success,
+          // 2. Clear the stack and go to AuthGate immediately
+          // Don't wait for the stream—force the app to restart logic.
+          navigator.pushNamedAndRemoveUntil(
+            AppRoutes.authgate,
+            (route) => false,
           );
 
-          Navigator.pushNamedAndRemoveUntil(
-            context,
-            AppRoutes.oppening,
-            (Route<dynamic> route) =>
-                false, // This "false" clears the entire history
-          );
+          // 3. Show the snackbar on the NEW screen (the Opening page)
+          // We use rootContext or a slight delay if needed, but the forced
+          // navigation above is what solves your "stuck" problem.
+          print("User deleted and stack cleared.");
         }
       },
       btnOkText: 'Delete',

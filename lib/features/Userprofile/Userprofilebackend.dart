@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
 import 'package:mobile_geofencing_app/features/authentication/auth_service.dart';
 import 'package:mobile_geofencing_app/database/database_dervice.dart';
 
@@ -33,6 +34,7 @@ Future<String?> deleteUserAccount(String password) async {
 
     // SUCCESS: The local 'backupData' variable will naturally go out of
     // scope and be cleared by memory management when the function finishes.
+    FirebaseAuth.instance.signOut();
     return null;
   } catch (e) {
     // 5. REVERT: Auth deletion failed, so we restore the data
@@ -96,7 +98,8 @@ Future<Map<String, dynamic>?> getUserAuthdata() async {
 }
 
 Future<String?> UpdateuserProfilename(String Firstname, String Lastname) async {
-  if (Firstname.isEmpty || Lastname.isEmpty) {
+  // 1. Local Validation
+  if (Firstname.trim().isEmpty || Lastname.trim().isEmpty) {
     return "Name cannot be empty";
   }
   if (Firstname.length > 20 || Lastname.length > 20) {
@@ -104,40 +107,55 @@ Future<String?> UpdateuserProfilename(String Firstname, String Lastname) async {
   }
 
   final User? user = FirebaseAuth.instance.currentUser;
-
-  if (user == null) {
-    return "No user logged in";
-  }
-
-  String displayName = '$Firstname $Lastname';
+  if (user == null) return "No user logged in";
 
   try {
-    // Update Firebase Auth display name
-    await user.updateDisplayName(displayName);
+    // 2. Read the current UniqueID from DB
+    final snapshot = await DatabaseService().readData(
+      "Users/${user.uid}/uniqueId",
+    );
 
-    // Update database
+    String oldUid = snapshot?.value?.toString() ?? "";
+
+    // 3. Extract Number (LL - NNN)
+    List<String> parts = oldUid.split(" - ");
+    String numericPart = (parts.length > 1) ? parts[1] : "000";
+
+    // 4. Generate New ID
+    String firstLetter = Firstname.trim()[0].toUpperCase();
+    String lastLetter = Lastname.trim()[0].toUpperCase();
+    String newUserUniqueId = "$firstLetter$lastLetter - $numericPart";
+    String displayName = '${Firstname.trim()} ${Lastname.trim()}';
+
+    // 5. Update Auth and Database
+    await user.updateDisplayName(displayName);
     await DatabaseService().updateData(
       path: "Users/${user.uid}",
-      data: {'displayName': displayName},
+      data: {'uniqueId': newUserUniqueId, 'displayName': displayName},
     );
-  } catch (e) {
-    return "Failed to update profile: ${DatabaseService().errMessage}";
-  }
 
-  return null; // Success
+    return null; // Success!
+  } catch (e) {
+    debugPrint("Update Error: $e");
+    return "Failed to update profile. Please check your connection.";
+  }
 }
 
 Future<String?> changeUserEmail(String currentPassword, String newEmail) async {
   if (currentPassword.isEmpty || newEmail.isEmpty) {
     return "Email or password cannot be empty";
   }
+
   final User? user = FirebaseAuth.instance.currentUser;
   Authservice authService = Authservice();
 
-  if (user == null) {
-    return "No user logged in";
+  if (user == null) return "No user logged in";
+
+  if (user.email == newEmail) {
+    return "New Email cannot be the same as Current Email";
   }
-  // Step 1: Re-authenticate the user
+
+  // Step 1: Re-authenticate (Security must come first!)
   bool isReauthenticated = await authService.reauthenticate(
     user.email!,
     currentPassword,
@@ -145,30 +163,29 @@ Future<String?> changeUserEmail(String currentPassword, String newEmail) async {
 
   if (!isReauthenticated) {
     // If your AuthService sets errMessage to "invalid-credential" or similar,
+
     // you can return a specific message here:
+
     if (authService.errMessage.contains('credential') ||
         authService.errMessage.contains('password')) {
       return "The current password you entered is incorrect.";
     }
-    return authService.errMessage; // Returns whatever specific error happened
   }
-
-  //before changgin email, verify new email format first
-
-  // Step 2: Change the user's email
-  bool isEmailChanged = await authService.updateEmail(newEmail);
-
-  if (!isEmailChanged) {
-    return "Failed to update email: ${authService.errMessage}";
+  try {
+    // Step 2: Use verifyBeforeUpdateEmail
+    // This sends the link to the NEW email but DOES NOT change the account yet.
+    await user.verifyBeforeUpdateEmail(newEmail);
+    print("Firebase says the email was sent to $newEmail");
+    // Note: We don't update the Database yet!
+    // We only update the DB once they've actually verified and logged back in.
+    // await DatabaseService().updateData(
+    //   path: "Users/${user.uid}",
+    //   data: {'email': newEmail},
+    // );
+    return null; // Return null to trigger a "Check your new email" message in UI
+  } on FirebaseAuthException catch (e) {
+    return e.message;
   }
-
-  // Step 3: Update database with new email
-  await DatabaseService().updateData(
-    path: "Users/${user.uid}",
-    data: {'email': newEmail},
-  );
-
-  return null; // Success
 }
 
 Future<String?> changeUserPassword(
@@ -234,10 +251,24 @@ Future<String?> changeUserRole(String newRole) async {
   if (currentRole == newRole) {
     return "New role cant be the same as the current role";
   }
+
+  if (newRole == "Admin" || newRole == "admin") {
+    return "Sorry but only Irvine Dizon can be the Admin";
+  }
   await DatabaseService().updateData(
     path: "Users/${user.uid}",
     data: {'role': newRole},
   );
+
+  return null; // Success
+}
+
+Future<String?> removefromGeoQList(String uid) async {
+  try {
+    await DatabaseService().deleteData("GeofenceList/$uid");
+  } catch (e) {
+    return "Something went wrong when deleting User Geofence data";
+  }
 
   return null; // Success
 }

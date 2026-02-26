@@ -28,31 +28,35 @@ class _LoginpageState extends State<Loginpage> {
     int phonewidth = MediaQuery.of(context).size.width.toInt();
     int phoneheight = MediaQuery.of(context).size.height.toInt();
 
-    return Scaffold(
-      resizeToAvoidBottomInset: false,
-      backgroundColor: Appcolors.defBGcolor,
+    final mediaQueryData = MediaQuery.of(context);
+    return MediaQuery(
+      data: mediaQueryData.copyWith(textScaler: TextScaler.noScaling),
+      child: Scaffold(
+        resizeToAvoidBottomInset: false,
+        backgroundColor: Appcolors.defBGcolor,
 
-      body: Stack(
-        children: [
-          Positioned(
-            bottom: 50,
-            left: phonewidth / 4,
-            width: phonewidth * 0.5,
-            child: Image.asset("assets/DesPngs/Cargovroom.png"),
-          ),
+        body: Stack(
+          children: [
+            Positioned(
+              bottom: 50,
+              left: phonewidth / 4,
+              width: phonewidth * 0.5,
+              child: Image.asset("assets/DesPngs/Cargovroom.png"),
+            ),
 
-          Positioned(
-            top: 5,
-            left: -20,
-            width: phonewidth * 0.5,
-            child: Image.asset("assets/DesPngs/2people.png"),
-          ),
+            Positioned(
+              top: 5,
+              left: -20,
+              width: phonewidth * 0.5,
+              child: Image.asset("assets/DesPngs/2people.png"),
+            ),
 
-          LoginPanel(context, setState, isSeen, isloading, toggleLoading),
-          backbutton(context, phoneheight),
-          geoQ1(),
-          isloading ? Loadingwidget() : SizedBox.shrink(),
-        ],
+            LoginPanel(context, setState, isSeen, isloading, toggleLoading),
+            backbutton(context, phoneheight),
+            geoQ1(),
+            isloading ? Loadingwidget() : SizedBox.shrink(),
+          ],
+        ),
       ),
     );
   }
@@ -327,13 +331,43 @@ class _LoginpanelWidgetsState extends State<LoginpanelWidgets> {
                       children: [
                         TextSpan(
                           text: 'Create account!',
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: Colors.white,
                             decoration: TextDecoration.underline,
+                            decorationColor: Appcolors.defTextfieldBGcolor,
                           ),
                           recognizer: TapGestureRecognizer()
                             ..onTap = () {
                               Navigator.pushNamed(context, AppRoutes.signup);
+                            },
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                SizedBox(height: 5),
+                Center(
+                  child: SelectableText.rich(
+                    TextSpan(
+                      text: 'Forgot Password? ',
+                      style: TextStyle(
+                        color: Appcolors.defTextfieldBGcolor,
+                        fontSize: 13,
+                      ),
+                      children: [
+                        TextSpan(
+                          text: 'Reset Here!',
+                          style: TextStyle(
+                            color: Colors.white,
+                            decoration: TextDecoration.underline,
+                            decorationColor: Appcolors.defTextfieldBGcolor,
+                          ),
+                          recognizer: TapGestureRecognizer()
+                            ..onTap = () {
+                              Navigator.pushNamed(
+                                context,
+                                AppRoutes.resetpassword,
+                              );
                             },
                         ),
                       ],

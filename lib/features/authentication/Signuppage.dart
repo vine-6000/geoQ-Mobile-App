@@ -24,21 +24,25 @@ class _SignuppageState extends State<Signuppage> {
     int phonewidth = MediaQuery.of(context).size.width.toInt();
     int phoneheight = MediaQuery.of(context).size.height.toInt();
 
-    return Scaffold(
-      resizeToAvoidBottomInset: false,
-      backgroundColor: Appcolors.defBGcolor,
-      body: Stack(
-        children: [
-          topleftbox(phonewidth: phonewidth, phoneheight: phoneheight),
-          signuppanelWidgets(
-            phonewidth: phonewidth,
-            phoneheight: phoneheight,
-            toggleLoading: toggleLoading,
-          ),
-          backbutton(context, phoneheight),
-          geoQ1(),
-          isloading ? Loadingwidget() : SizedBox.shrink(),
-        ],
+    final mediaQueryData = MediaQuery.of(context);
+    return MediaQuery(
+      data: mediaQueryData.copyWith(textScaler: TextScaler.noScaling),
+      child: Scaffold(
+        resizeToAvoidBottomInset: false,
+        backgroundColor: Appcolors.defBGcolor,
+        body: Stack(
+          children: [
+            topleftbox(phonewidth: phonewidth, phoneheight: phoneheight),
+            signuppanelWidgets(
+              phonewidth: phonewidth,
+              phoneheight: phoneheight,
+              toggleLoading: toggleLoading,
+            ),
+            backbutton(context, phoneheight),
+            geoQ1(),
+            isloading ? Loadingwidget() : SizedBox.shrink(),
+          ],
+        ),
       ),
     );
   }

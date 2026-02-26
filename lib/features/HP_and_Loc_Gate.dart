@@ -50,6 +50,7 @@ class _HpAndLocGateState extends State<HpAndLocGate>
       // Only initialize geofence now
       if (!geofenceInitialized) {
         geofenceInitialized = true;
+        debugPrint("❌SET UP GEOFENCE SHOULD HAVE BEEN CALLED BY NOW!❌");
         await setupGeofencing();
       }
     }

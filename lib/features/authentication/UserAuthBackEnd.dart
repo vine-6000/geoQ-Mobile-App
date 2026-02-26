@@ -110,19 +110,50 @@ Future<String?> updatedatabase(
 Future<String?> userloginMethod(String email, String password) async {
   if (email.isEmpty || password.isEmpty) {
     return "Please fill in all the fields";
-  } else {
-    Authservice authservice = Authservice();
-    final success = await authservice.login(email: email, password: password);
-    if (!success) {
-      return authservice.errMessage;
-    }
-    User? user = FirebaseAuth.instance.currentUser;
-    if (!user!.emailVerified) {
-      return "Account exists but is not verified! Redirecting to verification page";
-    }
   }
-  //if success, return null ,meaning no error message
-  return null;
+
+  Authservice authservice = Authservice();
+  final success = await authservice.login(email: email, password: password);
+
+  if (!success) {
+    return authservice.errMessage;
+  }
+
+  User? user = FirebaseAuth.instance.currentUser;
+
+  // 1. Check verification
+  if (user == null || !user.emailVerified) {
+    return "Account exists but is not verified! Redirecting to verification page";
+  }
+
+  // 2. Sync Database
+  // We use the email from the 'user' object because that is the
+  // official source of truth from Firebase Auth.
+  final dbSuccess = await DatabaseService().updateData(
+    path: "Users/${user.uid}",
+    data: {"email": user.email},
+  );
+
+  if (!dbSuccess) {
+    return "Login successful, but failed to sync profile data.";
+  }
+
+  return null; // Success!
+}
+
+Future<String?> resetPassword(String email) async {
+  if (email.isEmpty) {
+    return "Please enter an Email";
+  }
+
+  Authservice authservice = Authservice();
+  final success = await authservice.resetPassword(email);
+
+  if (!success) {
+    return authservice.errMessage;
+  }
+
+  return null; // Success!
 }
 
 String getFormattedDate() {

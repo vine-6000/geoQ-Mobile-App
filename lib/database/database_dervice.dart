@@ -6,6 +6,28 @@ class DatabaseService {
 
   String errMessage = '';
 
+  // ===================== LISTEN =====================
+  Stream<DatabaseEvent> listenToPath(String path) {
+    errMessage = '';
+
+    return _dbRef.child(path).onValue.handleError((error) {
+      // Catch and categorize the error
+      if (error is FirebaseException) {
+        switch (error.code) {
+          case 'permission-denied':
+            errMessage = 'Access denied to this data.';
+            break;
+          default:
+            errMessage = 'A database error occurred.';
+        }
+      } else {
+        errMessage = 'An unexpected error occurred.';
+      }
+      // You can also print it to the console for debugging
+      print("Stream Error: $error");
+    });
+  }
+
   // ===================== WRITE =====================
   Future<bool> writeData(String path, Map<String, dynamic> data) async {
     errMessage = '';

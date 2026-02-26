@@ -41,54 +41,92 @@ class _ViewuserCarsState extends State<ViewuserCars> {
   Widget build(BuildContext context) {
     int phonewidth = MediaQuery.of(context).size.width.toInt();
     int phoneheight = MediaQuery.of(context).size.height.toInt();
+    final mediaQueryData = MediaQuery.of(context);
+    return MediaQuery(
+      data: mediaQueryData.copyWith(textScaler: TextScaler.noScaling),
+      child: Scaffold(
+        backgroundColor: Appcolors.lighterdefBGcolor,
 
-    return Scaffold(
-      backgroundColor: Appcolors.lighterdefBGcolor,
+        body: StreamBuilder<DataSnapshot?>(
+          stream: _userStream, // Your stream here
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return Loadingwidget();
+            }
 
-      body: StreamBuilder<DataSnapshot?>(
-        stream: _userStream, // Your stream here
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return Loadingwidget();
-          }
+            if (snapshot.hasError) {
+              return Center(child: Text("Error: ${snapshot.error}"));
+            }
 
-          if (snapshot.hasError) {
-            return Center(child: Text("Error: ${snapshot.error}"));
-          }
+            if (snapshot.hasData && snapshot.data!.value != null) {
+              final value = snapshot.data!.value;
+              if (value is! Map)
+                return Center(child: Text("Invalid data format"));
 
-          if (snapshot.hasData && snapshot.data!.value != null) {
-            final value = snapshot.data!.value;
-            if (value is! Map)
-              return Center(child: Text("Invalid data format"));
+              final myData = Map<String, dynamic>.from(value);
 
-            final myData = Map<String, dynamic>.from(value);
+              User? currentUser = FirebaseAuth.instance.currentUser;
+              String displayName =
+                  (currentUser?.displayName != null &&
+                      currentUser!.displayName!.isNotEmpty)
+                  ? currentUser.displayName!.split(' ').first
+                  : "User";
+              print("EDITED USER NAME: $displayName");
 
-            User? currentUser = FirebaseAuth.instance.currentUser;
-            String displayName =
-                (currentUser?.displayName != null &&
-                    currentUser!.displayName!.isNotEmpty)
-                ? currentUser.displayName!.split(' ').first
-                : "User";
-            print("EDITED USER NAME: $displayName");
+              // SAFE PARSING:
+              final carsData = myData['userCars'] != null
+                  ? Map<dynamic, dynamic>.from(myData['userCars'])
+                  : {};
 
-            // SAFE PARSING:
-            final carsData = myData['userCars'] != null
-                ? Map<dynamic, dynamic>.from(myData['userCars'])
-                : {};
+              int count = carsData.length;
 
-            int count = carsData.length;
+              if (count == 0) {
+                return Stack(
+                  children: [
+                    Donthavecaryet(
+                      phonewidth: phonewidth,
+                      phoneheight: phoneheight,
+                    ),
+                    Positioned(
+                      bottom: phoneheight * 0.15,
+                      left: 30,
+                      child: Registerfirstcarbutton(),
+                    ),
+                    backbutton(context, phoneheight),
+                    VehicleBanner(
+                      phonewidth: phonewidth,
+                      phoneheight: phoneheight,
+                      username: displayName,
+                    ),
+                    Positioned(
+                      top:
+                          -phoneheight *
+                          0.26, // Adjust these to get your "cut off" look
+                      right: -120,
 
-            if (count == 0) {
+                      child: Image.asset(
+                        "assets/DesPngs/SoloCar.png",
+                        width:
+                            phonewidth * 1, // Slightly wider than its container
+                        fit: BoxFit.contain,
+                      ),
+                    ),
+                  ],
+                );
+              }
+
               return Stack(
                 children: [
-                  Donthavecaryet(
+                  ListofCars(
+                    cars: carsData, // Pass the safely parsed map
                     phonewidth: phonewidth,
                     phoneheight: phoneheight,
+                    amountCarsToGenerate: count,
                   ),
                   Positioned(
                     bottom: phoneheight * 0.15,
                     left: 30,
-                    child: Registerfirstcarbutton(),
+                    child: Addcarbutton(),
                   ),
                   backbutton(context, phoneheight),
                   VehicleBanner(
@@ -96,36 +134,27 @@ class _ViewuserCarsState extends State<ViewuserCars> {
                     phoneheight: phoneheight,
                     username: displayName,
                   ),
+                  Positioned(
+                    top:
+                        -phoneheight *
+                        0.26, // Adjust these to get your "cut off" look
+                    right: -120,
+
+                    child: Image.asset(
+                      "assets/DesPngs/SoloCar.png",
+                      width:
+                          phonewidth * 1, // Slightly wider than its container
+                      fit: BoxFit.contain,
+                    ),
+                  ),
                 ],
               );
             }
 
-            return Stack(
-              children: [
-                ListofCars(
-                  cars: carsData, // Pass the safely parsed map
-                  phonewidth: phonewidth,
-                  phoneheight: phoneheight,
-                  amountCarsToGenerate: count,
-                ),
-                Positioned(
-                  bottom: phoneheight * 0.15,
-                  left: 30,
-                  child: Addcarbutton(),
-                ),
-                backbutton(context, phoneheight),
-                VehicleBanner(
-                  phonewidth: phonewidth,
-                  phoneheight: phoneheight,
-                  username: displayName,
-                ),
-              ],
-            );
-          }
-
-          // If we reach here, snapshot.data!.value is null (User node doesn't exist at all)
-          return Center(child: Text("User profile not found in database."));
-        },
+            // If we reach here, snapshot.data!.value is null (User node doesn't exist at all)
+            return Center(child: Text("User profile not found in database."));
+          },
+        ),
       ),
     );
   }
@@ -265,31 +294,6 @@ class VehicleBanner extends StatelessWidget {
                     0,
                   ),
                 ],
-              ),
-              Expanded(
-                child: SizedBox(
-                  height:
-                      120, // Give it a fixed height so the Row knows the limits!
-                  child: Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      Positioned(
-                        top:
-                            -phoneheight *
-                            0.32, // Adjust these to get your "cut off" look
-                        right: -170,
-
-                        child: Image.asset(
-                          "assets/DesPngs/SoloCar.png",
-                          width:
-                              phonewidth *
-                              1, // Slightly wider than its container
-                          fit: BoxFit.contain,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
               ),
             ],
           ),
@@ -576,8 +580,83 @@ void showDeleteDialog(BuildContext context, String platenumber) {
 
     // Customize the "Confirm" button
     btnOkOnPress: () async {
+      //check if this is his Active Vehicle
+      User? user = FirebaseAuth.instance.currentUser;
+      if (user != null) {
+        final snapshot = await DatabaseService().readData(
+          "Users/${user.uid}/activeVehicle",
+        );
+
+        String activeVehicle;
+
+        if (snapshot != null && snapshot.value != null) {
+          activeVehicle = snapshot.value as String;
+        } else {
+          activeVehicle = "No vehicle";
+        }
+
+        if (platenumber == activeVehicle) {
+          deleteActiveCarDialog(context, platenumber, user.uid);
+        } else {
+          // 1. Call your delete function
+          String? errmessage = await deleteusercar(platenumber);
+          if (errmessage != null) {
+            showBeautifulSnackBar(
+              context,
+              message: errmessage,
+              type: SnackBarType.error,
+            );
+          } else {
+            showBeautifulSnackBar(
+              context,
+              message: "Succesfully deleted user data",
+              type: SnackBarType.success,
+            );
+            debugPrint("Car deleted successfully");
+          }
+        }
+      }
+    },
+    btnOkText: "Yes, delete it",
+    btnOkColor: Colors.red, // Makes the "Yes" button red for danger
+  ).show();
+}
+
+void deleteActiveCarDialog(
+  BuildContext context,
+  String platenumber,
+  String userId,
+) {
+  AwesomeDialog(
+    context: context,
+    dialogType: DialogType.infoReverse, // Orange warning icon
+    animType: AnimType.bottomSlide, // Slides up from bottom
+    headerAnimationLoop: false,
+    customHeader: Icon(
+      Icons.delete_forever,
+      size: 80,
+      color: Colors.red.shade700,
+    ),
+    barrierColor: Colors.black54,
+    title: 'Are you sure?',
+    desc:
+        "This car is currently your active vehicle, deleting it would require you to select a new active Vehicle.",
+
+    // Customize the "Cancel" button
+    btnCancelOnPress: () {
+      debugPrint("Delete cancelled");
+    },
+    btnCancelText: "No, keep it",
+
+    // Customize the "Confirm" button
+    btnOkOnPress: () async {
+      DatabaseService().updateData(
+        path: "Users/$userId",
+        data: {"activeVehicle": "none"},
+      );
       // 1. Call your delete function
       String? errmessage = await deleteusercar(platenumber);
+
       if (errmessage != null) {
         showBeautifulSnackBar(
           context,

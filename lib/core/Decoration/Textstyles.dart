@@ -255,6 +255,37 @@ class Geologicaplain extends StatelessWidget {
   }
 }
 
+class Termsandconditionsstyle extends StatelessWidget {
+  final String text;
+  final Color color;
+  final double size;
+  final double letterSpacing;
+
+  const Termsandconditionsstyle(
+    this.text,
+    this.color,
+    this.size,
+    this.letterSpacing, {
+    super.key,
+  });
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      text,
+      softWrap: true, // Crucial for multi-line text
+      overflow: TextOverflow.visible,
+      style: GoogleFonts.geologica(
+        textStyle: TextStyle(
+          letterSpacing: letterSpacing,
+          color: color,
+          fontSize: size,
+          fontWeight: FontWeight.w300
+        ),
+      ),
+    );
+  }
+}
+
 class Geologicasemibold extends StatelessWidget {
   final String text;
   final Color color;

@@ -13,27 +13,31 @@ class Verified extends StatelessWidget {
   Widget build(BuildContext context) {
     int phonewidth = MediaQuery.of(context).size.width.toInt();
     int phoneheight = MediaQuery.of(context).size.height.toInt();
-    return Scaffold(
-      backgroundColor: Appcolors.defBGcolor,
-      body: Stack(
-        children: [
-          topBanner(phWidth: phonewidth, phHeight: phoneheight),
-          widgetsincenter(phWidth: phonewidth, phHeight: phoneheight),
-          Padding(
-            padding: EdgeInsets.only(bottom: phoneheight * 0.05),
-            child: Align(
-              alignment: Alignment.bottomCenter,
-              child: Image.asset(
-                "assets/DesPngs/3guysatcar.png",
-                width: phonewidth * 0.6,
+    final mediaQueryData = MediaQuery.of(context);
+    return MediaQuery(
+      data: mediaQueryData.copyWith(textScaler: TextScaler.noScaling),
+      child: Scaffold(
+        backgroundColor: Appcolors.defBGcolor,
+        body: Stack(
+          children: [
+            topBanner(phWidth: phonewidth, phHeight: phoneheight),
+            widgetsincenter(phWidth: phonewidth, phHeight: phoneheight),
+            Padding(
+              padding: EdgeInsets.only(bottom: phoneheight * 0.05),
+              child: Align(
+                alignment: Alignment.bottomCenter,
+                child: Image.asset(
+                  "assets/DesPngs/3guysatcar.png",
+                  width: phonewidth * 0.6,
+                ),
               ),
             ),
-          ),
 
-          geoQ1(),
+            geoQ1(),
 
-          backbutton(context, phoneheight),
-        ],
+            backbutton(context, phoneheight),
+          ],
+        ),
       ),
     );
   }

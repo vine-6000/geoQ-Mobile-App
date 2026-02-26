@@ -7,6 +7,7 @@ import 'package:mobile_geofencing_app/core/widgets/Snakcbar.dart';
 import 'package:mobile_geofencing_app/core/widgets/geoQbottombar.dart';
 
 import 'package:mobile_geofencing_app/core/widgets/Loadingwidget.dart';
+import 'package:awesome_dialog/awesome_dialog.dart';
 
 import 'CarBackend.dart';
 
@@ -50,61 +51,80 @@ class _EditCarUiState extends State<EditCarUi> {
   Widget build(BuildContext context) {
     int phonewidth = MediaQuery.of(context).size.width.toInt();
     int phoneheight = MediaQuery.of(context).size.height.toInt();
-    return Scaffold(
-      resizeToAvoidBottomInset: false,
-      backgroundColor: Colors.white,
-      body: FutureBuilder<Map<String, dynamic>?>(
-        future: _carFuture,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return Center(child: Loadingwidget());
-          }
+    final mediaQueryData = MediaQuery.of(context);
+    return MediaQuery(
+      data: mediaQueryData.copyWith(textScaler: TextScaler.noScaling),
+      child: Scaffold(
+        resizeToAvoidBottomInset: false,
+        backgroundColor: Colors.white,
+        body: FutureBuilder<Map<String, dynamic>?>(
+          future: _carFuture,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return Center(child: Loadingwidget());
+            }
 
-          // STATE 2: Error
-          if (snapshot.hasError) {
-            return Center(child: Text("Error: ${snapshot.error}"));
-          }
-          if (snapshot.hasData && snapshot.data != null) {
-            final carData = snapshot.data!;
-            return Stack(
-              children: [
-                Positioned(
-                  bottom: phoneheight * 0.14,
-                  child: filloutpanel(
+            // STATE 2: Error
+            if (snapshot.hasError) {
+              return Center(child: Text("Error: ${snapshot.error}"));
+            }
+            if (snapshot.hasData && snapshot.data != null) {
+              final carData = snapshot.data!;
+              return Stack(
+                children: [
+                  Positioned(
+                    bottom: phoneheight * 0.14,
+                    child: filloutpanel(
+                      phonewidth: phonewidth,
+                      phoneheight: phoneheight,
+                      toggleLoading: toggleLoading,
+                      car: carData,
+                    ),
+                  ),
+                  VehicleBanner(
                     phonewidth: phonewidth,
                     phoneheight: phoneheight,
-                    toggleLoading: toggleLoading,
-                    car: carData,
                   ),
-                ),
-                VehicleBanner(phonewidth: phonewidth, phoneheight: phoneheight),
-                geoQ2_withbutton(
-                  phonewidth: phonewidth,
-                  phoneheight: phoneheight,
-                  context: context,
-                ),
+                  geoQ2_withbutton(
+                    phonewidth: phonewidth,
+                    phoneheight: phoneheight,
+                    context: context,
+                  ),
+                  Positioned(
+                    top:
+                        -phoneheight *
+                        0.26, // Adjust these to get your "cut off" look
+                    right: -120,
 
-                isloading ? Loadingwidget() : SizedBox.shrink(),
-              ],
+                    child: Image.asset(
+                      "assets/DesPngs/SoloCar.png",
+                      width:
+                          phonewidth * 1, // Slightly wider than its container
+                      fit: BoxFit.contain,
+                    ),
+                  ),
+                  isloading ? Loadingwidget() : SizedBox.shrink(),
+                ],
+              );
+            }
+            return Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  boldlato(
+                    "It appears this car doesent exists",
+                    Appcolors.black,
+                    22,
+                    0,
+                  ),
+
+                  SizedBox(height: 10),
+                  Lato("Something might've went wrong", Appcolors.black, 17, 0),
+                ],
+              ),
             );
-          }
-          return Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                boldlato(
-                  "It appears this car doesent exists",
-                  Appcolors.black,
-                  22,
-                  0,
-                ),
-
-                SizedBox(height: 10),
-                Lato("Something might've went wrong", Appcolors.black, 17, 0),
-              ],
-            ),
-          );
-        },
+          },
+        ),
       ),
     );
   }
@@ -223,7 +243,7 @@ class _TextfieldsandTextsState extends State<TextfieldsandTexts> {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          HammersmithOne("ECIT VEHICLE INFORMATION", Appcolors.white, 22, 0),
+          HammersmithOne("EDIT VEHICLE INFORMATION", Appcolors.white, 22, 0),
 
           Geologica(
             "to be filled out by parent or driver",
@@ -453,11 +473,37 @@ class Selectcardropdown extends StatefulWidget {
 }
 
 class _SelectcardropdownState extends State<Selectcardropdown> {
-  String userselectedcar = "null";
+  String? userSelectedColor;
+  String customcarcolor = "Custom";
+
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+
+    //this is so ass Logic bruh T-T
+    if (widget.vehiclecolor == "White" ||
+        widget.vehiclecolor == "Black" ||
+        widget.vehiclecolor == "Grey" ||
+        widget.vehiclecolor == "Blue" ||
+        widget.vehiclecolor == "Red" ||
+        widget.vehiclecolor == "Green" ||
+        widget.vehiclecolor == "Brown" ||
+        widget.vehiclecolor == "Yellow") {
+      debugPrint("widget.vehiclecolor = ${widget.vehiclecolor}");
+    } else {
+      debugPrint("NA PRINT TOH VER 2");
+      userSelectedColor = widget.vehiclecolor;
+      customcarcolor = widget.vehiclecolor;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return DropdownMenu(
-      label: boldlato("", Appcolors.white, 18, 0),
+      initialSelection: userSelectedColor ?? widget.vehiclecolor,
+
+      label: null,
       menuHeight: 200,
       trailingIcon: Icon(
         Icons.arrow_drop_down,
@@ -479,7 +525,7 @@ class _SelectcardropdownState extends State<Selectcardropdown> {
           RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
         ),
       ),
-      initialSelection: widget.vehiclecolor,
+
       // This property styles the "top box"
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
@@ -537,17 +583,112 @@ class _SelectcardropdownState extends State<Selectcardropdown> {
           label: "🟡 Yellow",
           labelWidget: Lato("🟡 Yellow", Appcolors.black, 15, 0),
         ),
+        DropdownMenuEntry(
+          value: customcarcolor,
+          label: "🌈 $customcarcolor",
+          labelWidget: Lato("🌈 $customcarcolor", Appcolors.black, 15, 0),
+        ),
       ],
       onSelected: (selected) {
-        if (selected != null) {
+        if (selected == customcarcolor) {
+          // 1. Open the dialog
+          DialogService.CustomColor(context, (String confirmedColor) {
+            // 2. This code ONLY runs AFTER the user hits "Confirm" in the dialog
+            setState(() {
+              String formatColor(String input) {
+                final trimmed = input.trim();
+                if (trimmed.isEmpty) return trimmed;
+
+                final lower = trimmed.toLowerCase();
+                return lower[0].toUpperCase() + lower.substring(1);
+              }
+
+              confirmedColor = formatColor(confirmedColor);
+              customcarcolor = confirmedColor;
+
+              userSelectedColor = confirmedColor;
+            });
+            // 3. Send the actual typed color back to the main form
+
+            widget.getvehiclecolor(confirmedColor);
+          });
+        } else if (selected != null) {
           setState(() {
-            userselectedcar = selected;
-            widget.getvehiclecolor(userselectedcar);
-            print("selected $selected");
+            userSelectedColor = selected;
+            widget.getvehiclecolor(userSelectedColor!);
           });
         }
       },
     );
+  }
+}
+
+class DialogService {
+  static void CustomColor(
+    BuildContext context,
+    void Function(String newcolor) updatecustomcarcolor,
+  ) {
+    final TextEditingController customCarColorController =
+        TextEditingController();
+    AwesomeDialog(
+      context: context,
+      dialogType: DialogType.noHeader,
+      animType: AnimType.bottomSlide,
+
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          children: [
+            Text(
+              'Enter Custom Color',
+              style: Theme.of(
+                context,
+              ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 10),
+            const Text(
+              'Enter your car\'s custom color below:',
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 20),
+            TextField(
+              controller: customCarColorController,
+
+              decoration: InputDecoration(
+                hintText: 'Enter Color',
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                // Lock icon
+              ),
+            ),
+          ],
+        ),
+      ),
+
+      btnCancelOnPress: () {}, // Simply closes the dialog
+      btnOkOnPress: () {
+        if (customCarColorController.text.isEmpty) {
+          showBeautifulSnackBar(
+            context,
+            message: "Custom Color cannot Be empty",
+            type: SnackBarType.error,
+          );
+        } else {
+          showBeautifulSnackBar(
+            context,
+            message: "Custom Color Accepted!",
+            type: SnackBarType.success,
+          );
+          updatecustomcarcolor(customCarColorController.text.trim());
+        }
+      },
+      btnOkText: 'Confirm',
+      btnOkColor: Colors.greenAccent,
+      btnCancelText: 'Cancel',
+      btnCancelColor: Colors.redAccent,
+      // Customizing the header icon color for a "warning" feel
+    ).show();
   }
 }
 
@@ -581,32 +722,6 @@ class VehicleBanner extends StatelessWidget {
           child: Row(
             children: [
               HammersmithOne("Vehicles", Appcolors.defButtonColor, 40, 0),
-
-              Expanded(
-                child: SizedBox(
-                  height:
-                      120, // Give it a fixed height so the Row knows the limits!
-                  child: Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      Positioned(
-                        top:
-                            -phoneheight *
-                            0.32, // Adjust these to get your "cut off" look
-                        right: -170,
-
-                        child: Image.asset(
-                          "assets/DesPngs/SoloCar.png",
-                          width:
-                              phonewidth *
-                              1, // Slightly wider than its container
-                          fit: BoxFit.contain,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
             ],
           ),
         ),
